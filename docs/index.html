@@ -248,6 +248,27 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%
 .ros-dlg label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
 .ros-dlg .row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .ros-warn{font-size:13px;color:var(--warn)}
+/* ---------- схемы следа на льду ---------- */
+.tr-box{display:grid;gap:12px}
+.tr-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tr-pick .lbl{font-size:12px;font-weight:600;color:var(--muted);margin-right:2px;width:100%}
+.tr-pick button,.tr-opt button{font:600 13px var(--f-body);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tr-pick button[aria-pressed="true"],.tr-opt button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tr-opts{display:flex;flex-wrap:wrap;gap:8px 16px}
+.tr-opt{display:flex;gap:4px;flex-wrap:wrap}
+.tr-svg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px}
+.tr-svg svg{display:block;width:100%;height:auto;max-height:340px}
+.tr-svg text{font-family:var(--f-body)}
+.tr-about{font-size:14px}
+.tr-steps{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13.5px}
+.tr-steps li{display:flex;gap:8px;align-items:baseline}
+.tr-steps .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:600 11px var(--f-mono);color:#0d1318;flex:none}
+.tr-steps code{font:500 11.5px var(--f-mono);color:var(--muted)}
+.tr-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.trbtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}
+.trbtn{font:600 12px var(--f-body);padding:2px 9px;border-radius:999px;border:1px solid var(--accent-soft);background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.tr-dlg{width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px}
+.tr-dlg-top{display:flex;justify-content:flex-end;margin-bottom:6px}
 @media (max-width:640px){
   .run-ctl{gap:6px}.run-ctl button{font-size:13px;padding:16px 2px}
   .mx td.nm button{max-width:7.5em;padding:8px}
@@ -729,6 +750,7 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%
   <div class="viewseg" role="group" aria-label="Вид">
     <button type="button" data-view="list" aria-pressed="true">Список</button>
     <button type="button" data-view="chains" aria-pressed="false">По прыжкам</button>
+    <button type="button" data-view="tr" aria-pressed="false">Схемы следа</button>
   </div>
 
   <div id="view-list" style="display:grid;gap:14px">
@@ -750,6 +772,14 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%
   </div>
 
   <div id="view-chains" class="chains" hidden></div>
+
+  <div id="view-tr" hidden>
+    <div class="box tr-box" id="tr-main"></div>
+  </div>
+  <dialog class="ros-dlg tr-dlg" id="tr-dlg" aria-label="Схема следа">
+    <div class="tr-dlg-top"><span></span><button type="button" class="btn" id="tr-dlg-x">Закрыть</button></div>
+    <div id="tr-dlg-body"></div>
+  </dialog>
 </section>
 
 <div class="src" style="margin-top:36px">
@@ -1266,12 +1296,193 @@ jb.addEventListener('click',e=>{const b=e.target.closest('.jb');if(!b)return;con
 [['q','input','q'],['ftype','change','type'],['flvl','change','lvl'],['fturn','change','turn']].forEach(([id,ev,k])=>document.getElementById(id).addEventListener(ev,e=>{state[k]=e.target.value.trim();draw();}));
 document.getElementById('fflag').addEventListener('change',e=>{state.flag=e.target.checked;draw();});
 const esc=s=>s.replace(/</g,'&lt;');
+/* ---------- схемы следа на льду ----------
+   След строится «черепашкой»: ребро — дуга, сторона дуги считается из ноги, направления и ребра:
+   правая вперёд-наружу загибает вправо по ходу, каждая смена (нога, ребро, направление) меняет сторону.
+   Поэтому левые и правые варианты получаются сами, а тройка остаётся на той же дуге, крюк переходит на другую. */
+const TRACE=(()=>{
+  const FOOT={R:'правая',L:'левая'},DIR={F:'вперёд',B:'назад'},EDGE={O:'наружу',I:'внутрь'};
+  const SW={R:'L',L:'R',F:'B',B:'F',O:'I',I:'O'};
+  const COL={R:'var(--accent)',L:'var(--warn)'};
+  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  const ename=s=>`${cap(FOOT[s.foot])}, ${DIR[s.dir]}-${EDGE[s.edge]}`;
+  const ecode=s=>s.foot+s.dir+s.edge;
+  const side=s=>(s.foot==='R'?1:-1)*(s.edge==='O'?1:-1)*(s.dir==='F'?1:-1);
+  const E=(foot,dir,edge)=>({foot,dir,edge});
+  const TURNS={
+    'тройка':{foot:0,dir:1,edge:1,cusp:'in',about:'Поворот на одной ноге по ходу дуги. Направление и ребро меняются (наружу ↔ внутрь), дуга та же. Остриё следа смотрит внутрь круга.'},
+    'скоба':{foot:0,dir:1,edge:1,cusp:'out',about:'Поворот на одной ноге против хода дуги. Направление и ребро меняются, дуга та же. Остриё следа смотрит наружу круга.'},
+    'крюк':{foot:0,dir:1,edge:0,cusp:'in',about:'Поворот на одной ноге по ходу дуги с переходом на другую дугу. Ребро то же. Остриё смотрит внутрь первой дуги.'},
+    'выкрюк':{foot:0,dir:1,edge:0,cusp:'out',about:'Поворот на одной ноге против хода дуги с переходом на другую дугу. Ребро то же. Остриё смотрит внутрь второй дуги.'},
+    'петля':{foot:0,dir:0,edge:0,loop:true,about:'Полный оборот на одном ребре: след делает маленькую петлю внутри дуги. Ребро и направление не меняются.'},
+    'моухок':{foot:1,dir:1,edge:0,about:'Поворот с ноги на ногу, ребро то же (внутрь → внутрь или наружу → наружу). След продолжает ту же дугу.'},
+    'чоктау':{foot:1,dir:1,edge:1,about:'Поворот с ноги на ногу со сменой ребра (внутрь → наружу или наружу → внутрь). След переходит на другую дугу.'}
+  };
+  const JUMPS={
+    A:{n:'Аксель',rot:'1½ об.',about:'Из шести прыжков единственный с хода вперёд: отрыв с левой вперёд-наружу, полтора оборота, выезд правая назад-наружу.',
+      steps:[{e:E('L','F','O'),len:150,r:170},{take:1},{air:'1½ об.'},{e:E('R','B','O'),len:120,r:110,land:1}]},
+    S:{n:'Сальхов',about:'Заход тройкой с левой вперёд-наружу, отрыв с левой назад-внутрь без зубца. Свободная нога помогает махом.',
+      steps:[{e:E('L','F','O'),len:110,r:110},{turn:'in'},{e:E('L','B','I'),len:70,r:110},{take:1},{air:'1 об.'},{e:E('R','B','O'),len:120,r:110,land:1}]},
+    T:{n:'Тулуп',about:'Отрыв с правой назад-наружу с толчком зубцом левой. Приземление на ту же правую ногу.',
+      steps:[{e:E('R','B','O'),len:140,r:150},{pick:'L'},{take:1},{air:'1 об.'},{e:E('R','B','O'),len:120,r:110,land:1}]},
+    Lo:{n:'Риттбергер',about:'Отрыв с правой назад-наружу без зубца, ноги на заходе скрещены. Приземление на ту же правую ногу.',
+      steps:[{e:E('R','B','O'),len:140,r:120},{take:1},{air:'1 об.'},{e:E('R','B','O'),len:120,r:110,land:1}]},
+    F:{n:'Флип',about:'Заход тройкой с левой вперёд-наружу, отрыв с левой назад-внутрь с толчком зубцом правой.',
+      steps:[{e:E('L','F','O'),len:100,r:110},{turn:'in'},{e:E('L','B','I'),len:80,r:120},{pick:'R'},{take:1},{air:'1 об.'},{e:E('R','B','O'),len:120,r:110,land:1}]},
+    Lz:{n:'Лутц',about:'Отрыв с левой назад-наружу с толчком зубцом правой. Дуга захода загибает в сторону, противоположную вращению, — этим Лутц и отличается от Флипа.',
+      steps:[{e:E('L','B','O'),len:170,r:210},{pick:'R'},{take:1},{air:'1 об.'},{e:E('R','B','O'),len:120,r:110,land:1}]}
+  };
+  const OTHER={
+    'змейка':{n:'Змейка (перетяжка) на одной ноге',about:'Одна нога, смена ребра наружу ↔ внутрь без поворота: след идёт волной с одной стороны линии на другую.'},
+    'кроссролл':{n:'Кроссролл',about:'Наружные рёбра с ноги на ногу: каждая дуга — на своей стороне линии, нога заносится через опорную.'}
+  };
+  const ORDER=['тройка','скоба','крюк','выкрюк','петля','моухок','чоктау','змейка','кроссролл','A','S','T','Lo','F','Lz'];
+  const label=k=>JUMPS[k]?JUMPS[k].n:OTHER[k]?OTHER[k].n.split(' (')[0].split(' на ')[0]:cap(k);
+  const kind=k=>JUMPS[k]?'jump':TURNS[k]?'turn':'other';
+
+  /* шаги схемы для выбранных настроек */
+  function stepsFor(k,o){
+    const swapFoot=s=>o.cw?{...s,foot:SW[s.foot]}:s;
+    if(JUMPS[k])return JUMPS[k].steps.map(st=>st.e?{...st,e:swapFoot(st.e)}:st.pick?{...st,pick:o.cw?SW[st.pick]:st.pick}:st);
+    const a=E(o.foot,o.dir,o.edge);
+    if(k==='змейка')return [0,1,2,3].map(i=>({e:i%2?{...a,edge:SW[a.edge]}:a,len:95,r:70}));
+    if(k==='кроссролл'){let f='R';return [0,1,2,3].map(i=>{const st={e:E(f,o.dir,'O'),len:120,r:75};if(i)st.shift=1;f=SW[f];return st})}
+    const t=TURNS[k];
+    const b={foot:t.foot?SW[a.foot]:a.foot,dir:t.dir?SW[a.dir]:a.dir,edge:t.edge?SW[a.edge]:a.edge};
+    const s=[{e:a,len:120,r:150}];
+    if(t.loop)s.push({loop:1});else if(t.cusp)s.push({turn:t.cusp});
+    s.push({e:b,len:120,r:150,shift:t.foot?1:0});
+    return s;
+  }
+
+  /* построение линий */
+  function geom(steps){
+    let x=0,y=0,h=0,last=null,n=0;
+    const lines=[],marks=[],labels=[];
+    let cur=null,pendCusp=null;
+    const nrm=(sg,hh)=>[Math.cos(hh+sg*Math.PI/2),Math.sin(hh+sg*Math.PI/2)]; // к центру дуги
+    for(const st of steps){
+      if(st.e){
+        const sg=side(st.e),k=sg/st.r,N=Math.max(8,Math.round(st.len/3)),ds=st.len/N;
+        if(st.shift&&last){const [nx,ny]=nrm(side(last),h);x+=nx*7;y+=ny*7;cur=null;}
+        if(st.land){marks.push({t:'land',x,y});cur=null;}
+        if(!cur||cur.foot!==st.e.foot){cur={foot:st.e.foot,pts:[[x,y]]};lines.push(cur);}
+        let cusp=null;
+        if(pendCusp){ // остриё поворота: подрезаем конец прошлого ребра и начало нового, сводим их в острый «клюв»
+          const cut=6;cur.pts.splice(cur.pts.length-cut,cut);
+          const [nx,ny]=nrm(pendCusp.sg,h),d=pendCusp.dir==='in'?1:-1;
+          cusp={P:[x,y],tip:[x+nx*15*d,y+ny*15*d]};
+        }
+        const seg=[];
+        for(let i=0;i<N;i++){x+=Math.cos(h)*ds;y+=Math.sin(h)*ds;h+=k*ds;seg.push([x,y]);}
+        if(cusp){
+          seg.splice(0,6);
+          const A=cur.pts[cur.pts.length-1],B=seg[0],{P,tip}=cusp;
+          const bz=(p0,p1,p2,t)=>[(1-t)*(1-t)*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0],(1-t)*(1-t)*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]];
+          for(let t=.1;t<=1.001;t+=.1)cur.pts.push(bz(A,P,tip,t));
+          for(let t=.1;t<1;t+=.1)cur.pts.push(bz(tip,P,B,t));
+          pendCusp=null;
+        }
+        cur.pts.push(...seg);
+        const mid=seg[Math.floor(seg.length/2)]||[x,y],hm=h-k*st.len/2,[cx,cy]=nrm(sg,hm);
+        labels.push({n:++n,e:st.e,x:mid[0]-cx*17,y:mid[1]-cy*17,ax:seg[Math.floor(seg.length*.55)],h:hm+k*st.len*.05});
+        last=st.e;
+      } else if(st.turn){pendCusp={sg:side(last),dir:st.turn};}
+      else if(st.loop){
+        const sg=side(last),r=11,N=36,ds=2*Math.PI*r/N;
+        for(let i=0;i<N;i++){x+=Math.cos(h)*ds;y+=Math.sin(h)*ds;h+=sg/r*ds;cur.pts.push([x,y]);}
+      }
+      else if(st.pick){const px=x+Math.cos(h)*10,py=y+Math.sin(h)*10;marks.push({t:'pick',x:px,y:py,foot:st.pick});}
+      else if(st.take){marks.push({t:'take',x,y});}
+      else if(st.air){const L=62,x2=x+Math.cos(h)*L,y2=y+Math.sin(h)*L,[nx,ny]=nrm(side(last),h);
+        marks.push({t:'air',x1:x,y1:y,x2,y2,cx:(x+x2)/2-nx*18,cy:(y+y2)/2-ny*18,txt:st.air});x=x2;y=y2;cur=null;}
+    }
+    return {lines,marks,labels};
+  }
+
+  function svg(steps){
+    const g=geom(steps),P=[];
+    g.lines.forEach(l=>P.push(...l.pts));g.labels.forEach(l=>P.push([l.x,l.y]));g.marks.forEach(m=>{if(m.t==='air')P.push([m.cx,m.cy]);else P.push([m.x,m.y])});
+    const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),pad=18;
+    const x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)-x0+pad,h=Math.max(...ys)-y0+pad;
+    const f=v=>v.toFixed(1);
+    let s=`<svg viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" role="img" aria-label="Схема следа">`;
+    g.lines.forEach(l=>{s+=`<polyline points="${l.pts.map(p=>f(p[0])+','+f(p[1])).join(' ')}" fill="none" stroke="${COL[l.foot]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;});
+    g.labels.forEach(l=>{ // стрелка хода и номер ребра
+      if(l.ax){const a=l.h,c=COL[l.e.foot],[ax,ay]=l.ax,p=(r,t)=>[ax+Math.cos(a+t)*r,ay+Math.sin(a+t)*r];
+        const [p1,p2,p3]=[p(7,0),p(6,2.5),p(6,-2.5)];
+        s+=`<polygon points="${f(p1[0])},${f(p1[1])} ${f(p2[0])},${f(p2[1])} ${f(p3[0])},${f(p3[1])}" fill="${c}"/>`;}
+      s+=`<circle cx="${f(l.x)}" cy="${f(l.y)}" r="9" fill="${COL[l.e.foot]}"/><text x="${f(l.x)}" y="${f(l.y+4)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0d1318">${l.n}</text>`;
+    });
+    g.marks.forEach(m=>{
+      if(m.t==='air')s+=`<path d="M${f(m.x1)},${f(m.y1)} Q${f(m.cx)},${f(m.cy)} ${f(m.x2)},${f(m.y2)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4"/><text x="${f(m.cx)}" y="${f(m.cy-6)}" text-anchor="middle" font-size="11" fill="var(--muted)">${m.txt}</text>`;
+      if(m.t==='take')s+=`<text x="${f(m.x)}" y="${f(m.y+5)}" text-anchor="middle" font-size="16" fill="var(--ink)">★</text>`;
+      if(m.t==='land')s+=`<circle cx="${f(m.x)}" cy="${f(m.y)}" r="4.5" fill="var(--ink)"/>`;
+      if(m.t==='pick')s+=`<text x="${f(m.x)}" y="${f(m.y+5)}" text-anchor="middle" font-size="15" font-weight="700" fill="${COL[m.foot]}">✕</text>`;
+    });
+    return s+'</svg>';
+  }
+
+  function legend(k,steps){
+    const items=[];let n=0;
+    steps.forEach(st=>{
+      if(st.e)items.push(`<li><span class="n" style="background:${COL[st.e.foot]}">${++n}</span><span>${ename(st.e)} <code>${ecode(st.e)}</code>${st.land?' — выезд':''}</span></li>`);
+      else if(st.turn&&kind(k)==='jump')items.push(`<li><span class="n" style="background:var(--line);color:var(--ink)">↻</span><span>Тройка</span></li>`);
+      else if(st.pick)items.push(`<li><span class="n" style="background:${COL[st.pick]}">✕</span><span>Зубец ${st.pick==='R'?'правой':'левой'}</span></li>`);
+      else if(st.take)items.push(`<li><span class="n" style="background:var(--ink)">★</span><span>Отрыв</span></li>`);
+    });
+    return `<ol class="tr-steps">${items.join('')}</ol>`;
+  }
+
+  /* просмотрщик: выбор элемента и настроек */
+  function viewer(box,init){
+    const st={k:'тройка',foot:'R',dir:'F',edge:'O',cw:false,...init};
+    const seg=(name,key,opts)=>`<div class="tr-opt" role="group" aria-label="${name}">${opts.map(([v,t])=>`<button type="button" data-o="${key}" data-v="${v}" aria-pressed="${String(st[key])===String(v)}">${t}</button>`).join('')}</div>`;
+    function paint(){
+      const k=st.k,kd=kind(k),steps=stepsFor(k,st);
+      const info=JUMPS[k]||TURNS[k]||OTHER[k];
+      let opts='';
+      if(kd==='jump')opts=seg('Вращение','cw',[[false,'Против часовой'],[true,'По часовой']]);
+      else{
+        opts=seg('Нога','foot',[['R','Правая'],['L','Левая']])+seg('Направление','dir',[['F','Вперёд'],['B','Назад']]);
+        if(k==='кроссролл')opts=seg('Направление','dir',[['F','Вперёд'],['B','Назад']]);
+        else opts+=seg('Ребро','edge',[['O','Наружу'],['I','Внутрь']]);
+      }
+      box.innerHTML=`<div class="tr-pick"><span class="lbl">Повороты и шаги</span>${ORDER.filter(x=>!JUMPS[x]).map(x=>`<button type="button" data-k="${x}" aria-pressed="${x===k}">${esc(label(x))}</button>`).join('')}</div>
+        <div class="tr-pick"><span class="lbl">Прыжки</span>${ORDER.filter(x=>JUMPS[x]).map(x=>`<button type="button" data-k="${x}" aria-pressed="${x===k}">${label(x)}</button>`).join('')}</div>
+        <div class="tr-opts">${opts}</div>
+        <div class="tr-svg">${svg(steps)}</div>
+        <p class="tr-about"><b>${esc(JUMPS[k]?JUMPS[k].n:OTHER[k]?OTHER[k].n:cap(k))}.</b> ${info.about}</p>
+        ${legend(k,steps)}
+        <div class="tr-key"><span><b style="color:var(--accent)">синяя</b> — правая нога</span><span><b style="color:var(--warn)">оранжевая</b> — левая</span><span>▸ направление хода</span>${kd==='jump'?'<span>★ отрыв · ✕ зубец · ● приземление · пунктир — полёт</span>':''}<span>Схема условная: размеры дуг и длина полёта не в масштабе.</span></div>`;
+    }
+    box.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.k){st.k=b.dataset.k;paint();return}
+      if(b.dataset.o){const v=b.dataset.v;st[b.dataset.o]=v==='true'?true:v==='false'?false:v;paint()}
+    });
+    paint();
+  }
+
+  /* какие схемы показать у карточки упражнения */
+  function keysFor(i){
+    const k=new Set();
+    i.tu.forEach(t=>{if(TURNS[t])k.add(t)});
+    i.j.forEach(j=>{if(JUMPS[j])k.add(j)});
+    if(/^Змейка|перетяжк/i.test(i.n))k.add('змейка');
+    if(/кроссролл/i.test(i.n))k.add('кроссролл');
+    return ORDER.filter(x=>k.has(x));
+  }
+  return {viewer,keysFor,label};
+})();
+
 function card(i){
   return `<div class="ex-name">${esc(i.n)}${i.f?' <span class="flag">уточнить</span>':''}</div>`+
     (i.d?`<div class="ex-desc">${esc(i.d)}</div>`:'')+
     (i.v?`<div class="vchips"><span class="vlabel">Варианты:</span>${i.v.split(';').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:'')+
     (i.f?`<div class="ex-var" style="color:var(--warn)">${esc(i.f)}</div>`:'')+
-    (i.inv?`<div class="ex-var">Инвентарь: ${esc(i.inv)}</div>`:'');
+    (i.inv?`<div class="ex-var">Инвентарь: ${esc(i.inv)}</div>`:'')+
+    (()=>{const k=TRACE.keysFor(i);return k.length?`<div class="trbtns"><span class="vlabel">След:</span>${k.map(x=>`<button type="button" class="trbtn" data-tr="${x}">${esc(TRACE.label(x))}</button>`).join('')}</div>`:''})();
 }
 function tierOk(i){const t=tiers[i.id]||'';if(!state.tier)return true;if(state.tier==='none')return !t;if(state.tier==='SA')return t==='S'||t==='A';return t===state.tier;}
 function rowHtml(i,sub){
@@ -1302,9 +1513,21 @@ const nGroups=Object.keys(GR).length, flagged=EX.filter(i=>i.f).length;
 document.getElementById('base-stat').innerHTML=`<div><b>${EX.length}</b><span>вариантов упражнений</span></div><div><b>${nGroups}</b><span>групп-упражнений</span></div><div><b>${flagged}</b><span>с пометкой «уточнить»</span></div>`;
 document.querySelectorAll('.viewseg button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.viewseg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  const c=b.dataset.view==='chains';document.getElementById('view-list').hidden=c;document.getElementById('view-chains').hidden=!c;
+  const v=b.dataset.view;['list','chains','tr'].forEach(k=>document.getElementById('view-'+k).hidden=k!==v);
 }));
 draw();drawChains();
+TRACE.viewer(document.getElementById('tr-main'));
+(()=>{ // схема из карточки упражнения — в отдельном окне
+  const dlg=document.getElementById('tr-dlg');
+  document.getElementById('base').addEventListener('click',e=>{
+    const b=e.target.closest('.trbtn');if(!b)return;
+    const old=document.getElementById('tr-dlg-body'),fresh=old.cloneNode(false);old.replaceWith(fresh);
+    TRACE.viewer(fresh,{k:b.dataset.tr});
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  });
+  document.getElementById('tr-dlg-x').addEventListener('click',()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+})();
 
 /* ---------- календарь любителей ---------- */
 /* Пары прыжков: заход, усложнение и каскады одинаковы в каждом круге. Названия упражнений — как в базе. */
