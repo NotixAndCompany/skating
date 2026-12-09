@@ -17,6 +17,14 @@
 - `TIER_SEED` на странице — снимок оценок на 26.11.2026, показывается, пока таблица недоступна.
 - `build.js` также кладёт в `docs/` файлы для установки на телефон: `manifest.webmanifest`, `sw.js` (работа без интернета, версия кэша — хэш страницы), иконки. Регистрация `sw.js` добавляется только в сборку, не в `skating-plan.html`.
 
+## Приложения APK и EXE (с 10.12.2026)
+
+- Оба открывают сайт GitHub Pages: правки страницы приходят без пересборки. Без интернета — кэш сайта, если его нет — копия `docs/index.html` внутри приложения под тем же адресом (данные «Учеников» сохраняются).
+- Android: `apps/android` (WebView на Java), сборка `node build.js && node apps/android/build-apk.js` без Gradle, инструментами из Unity (JDK 11, SDK build-tools 34). При изменении Java-кода поднять `apps/android/version.json` (code +1).
+- **Ключ подписи APK — `apps/android/keys/`, в git не класть и не терять:** без него обновление не встанет поверх.
+- Мост страницы и Android: `window.AndroidBridge.saveFile(name,text)` (копия учеников) и `keepAwake(on)` (экран во время занятия).
+- Windows: `apps/desktop` (Electron), сборка `cd apps/desktop && npm install && node build-exe.js`. Результат — `dist/Trener-windows/Trener.exe` и zip. `dist/` в git не кладём.
+
 ## Тренерское приложение (с 09.12.2026)
 
 - Ориентир — приложение Axel, но приложение делаем **для тренера**, а не для учеников. Дизайн и тексты Axel не копировать.

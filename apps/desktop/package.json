@@ -1,0 +1,16 @@
+{
+  "name": "skating-coach",
+  "productName": "Trener",
+  "version": "1.0.0",
+  "description": "Тренер: планы, календарь, навыки, база упражнений и ученики",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "node build-exe.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.2.1"
+  }
+}

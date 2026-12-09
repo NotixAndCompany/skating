@@ -1797,6 +1797,7 @@ renderCalendar();
     }catch(e){}
   }
   async function lock(on){
+    try{window.AndroidBridge&&AndroidBridge.keepAwake(!!on)}catch(e){} // в Android-приложении экран держит само приложение
     try{
       if(on&&'wakeLock' in navigator&&!R.wl){R.wl=await navigator.wakeLock.request('screen');R.wl.addEventListener('release',()=>{R.wl=null});}
       if(!on&&R.wl){await R.wl.release();R.wl=null;}
@@ -1929,8 +1930,10 @@ renderCalendar();
   $('ros-del').addEventListener('click',()=>{if(!editing)return;if(!confirm(`Удалить ${editing.name} и все отметки? Вернуть можно только из сохранённой копии.`))return;
     data.athletes=data.athletes.filter(x=>x!==editing);save();closeDlg();render();});
   $('ros-export').addEventListener('click',()=>{
-    const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ucheniki-${new Date().toISOString().slice(0,10)}.json`;
+    const name=`ucheniki-${new Date().toISOString().slice(0,10)}.json`,text=JSON.stringify(data,null,1);
+    if(window.AndroidBridge&&AndroidBridge.saveFile){AndroidBridge.saveFile(name,text);return;} // Android-приложение: системное окно «Сохранить»
+    const blob=new Blob([text],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   });
   $('ros-import').addEventListener('click',()=>$('ros-file').click());

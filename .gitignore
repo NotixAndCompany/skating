@@ -1,2 +1,9 @@
 .claude/
 node_modules/
+dist/
+apps/android/keys/
+apps/desktop/node_modules/
+apps/desktop/out/
+apps/desktop/index.html
+apps/desktop/icon.png
+apps/desktop/icon.ico
