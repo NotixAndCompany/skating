@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;background:#0d1318;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Тренировочная неделя на льду</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d1318"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Тренер"><style>:root{color-scheme:dark;background:#0d1318;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Тренировочная неделя на льду</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,6 +187,71 @@ tr:last-child td{border-bottom:0}
   .grid2,.ladder{grid-template-columns:1fr}
   .cycle-row .lbl{min-width:0;width:100%}
 }
+
+/* ---------- режим «Провести занятие»: блоки по очереди с таймером ---------- */
+.runbtn{justify-self:start;font:600 13px var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.run{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;gap:14px;overflow:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+.run[hidden]{display:none}
+.run-top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto;width:100%}
+.run-title{font-weight:600;font-size:14px;color:var(--muted);min-width:0}
+.run-x{font:600 14px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;flex:none}
+.run-main{display:grid;align-content:center;gap:14px;max-width:760px;margin:0 auto;width:100%;min-width:0}
+.run-step{font:500 12px var(--f-mono);color:var(--muted)}
+.run-text{font-size:clamp(18px,4.6vw,26px);line-height:1.35}
+.run-text b{font-weight:600}
+.run-clock{font:500 clamp(68px,22vw,150px)/1 var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.run.paused .run-clock{color:var(--muted)}
+.run-segs{display:flex;gap:3px;height:10px}
+.run-segs button{border:0;padding:0;border-radius:3px;background:var(--line);cursor:pointer;min-width:6px;position:relative;overflow:hidden}
+.run-segs button.done{background:var(--ok)}
+.run-segs button.cur{background:var(--accent-soft)}
+.run-segs button.cur i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.run-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:500 12px var(--f-mono);color:var(--muted)}
+.run-next{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.run-ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr;gap:8px;max-width:760px;margin:0 auto;width:100%}
+.run-ctl button{font:600 15px var(--f-body);padding:15px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.run-ctl button:disabled{opacity:.4;cursor:default}
+.run-ctl .go{background:var(--accent);border-color:var(--accent);color:#0d1318}
+.run.finished .run-clock{font-size:clamp(40px,12vw,80px);color:var(--ok)}
+
+/* ---------- ученики: статусы элементов по группе ---------- */
+.ros-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ros-add{display:flex;gap:8px;flex:1 1 320px;max-width:520px}
+.ros-add input,.ros-dlg input,.ros-dlg select,.ros-dlg textarea{font:15px var(--f-body);padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0;box-sizing:border-box;width:100%}
+.ros-add input{flex:1}
+.btn{font:600 14px var(--f-body);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#0d1318}
+.btn.del{color:var(--red);border-color:var(--red-soft)}
+.st-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted);align-items:center}
+.st-legend span{display:inline-flex;gap:6px;align-items:center}
+.st{display:inline-grid;place-items:center;width:30px;height:26px;border-radius:6px;font:600 14px/1 var(--f-body);background:transparent;color:var(--muted)}
+.st.s1{background:var(--warn-soft);color:var(--warn)} .st.s2{background:var(--accent-soft);color:var(--accent)}
+.st.s3{background:var(--ok-soft);color:var(--ok)} .st.s4{background:var(--ok);color:#0d1318}
+.mx-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);-webkit-overflow-scrolling:touch;max-width:100%}
+table.mx{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.mx th,.mx td{padding:0;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mx thead th{font:500 11.5px var(--f-mono);color:var(--muted);padding:7px 3px;background:var(--surface)}
+.mx thead tr.sec th{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.05em;border-left:1px solid var(--line)}
+.mx th.nm,.mx td.nm{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;border-right:1px solid var(--line)}
+.mx td.nm button{all:unset;box-sizing:border-box;display:block;padding:8px 10px;max-width:10em;overflow:hidden;text-overflow:ellipsis;font-weight:600;cursor:pointer}
+.mx td.nm small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.mx td.nm button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mx td.c button{border:0;background:none;padding:5px 4px;cursor:pointer;display:grid;place-items:center;width:100%}
+.mx td.c.first,.mx th.first{border-left:1px solid var(--line)}
+.mx tfoot td{font:500 11.5px var(--f-mono);color:var(--muted);padding:7px 3px;border-bottom:0}
+.mx tbody tr:hover td{background:color-mix(in srgb,var(--surface) 88%,var(--ink))}
+.ros-empty{padding:22px;text-align:center;color:var(--muted)}
+.ros-dlg{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:18px;width:min(420px,calc(100vw - 32px));box-sizing:border-box}
+.ros-dlg::backdrop{background:rgba(0,0,0,.6)}
+.ros-dlg form{display:grid;gap:12px}
+.ros-dlg label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.ros-dlg .row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.ros-warn{font-size:13px;color:var(--warn)}
+@media (max-width:640px){
+  .run-ctl{gap:6px}.run-ctl button{font-size:13px;padding:16px 2px}
+  .mx td.nm button{max-width:7.5em;padding:8px}
+}
 </style>
 
 <div class="wrap">
@@ -202,6 +267,7 @@ tr:last-child td{border-bottom:0}
   <button class="tab" role="tab" data-tab="junior" id="t-junior">1–2 разряд</button>
   <button class="tab" role="tab" data-tab="amateur" id="t-amateur">Любители</button>
   <button class="tab" role="tab" data-tab="calendar" id="t-calendar">Календарь</button>
+  <button class="tab" role="tab" data-tab="roster" id="t-roster">Ученики</button>
   <button class="tab" role="tab" data-tab="reqs" id="t-reqs">Требования 26/27</button>
   <button class="tab" role="tab" data-tab="norms" id="t-norms">Нормы и методика</button>
   <button class="tab" role="tab" data-tab="base" id="t-base">База упражнений</button>
@@ -413,6 +479,51 @@ tr:last-child td{border-bottom:0}
   </div>
   <div class="pair-legend" id="cal-legend"></div>
   <div id="cal-list" style="display:grid;gap:18px"></div>
+</section>
+
+<!-- ============ УЧЕНИКИ ============ -->
+<section class="panel" id="roster" role="tabpanel" hidden>
+  <div class="intro">
+    <div class="box">
+      <h3>Кто что освоил</h3>
+      <ul class="tight">
+        <li>Выберите группу и добавьте учеников. Нажатие на клетку меняет статус элемента по кругу: <b>учит → получается → освоил → стабильно → не начинали</b>.</li>
+        <li>«Стабильно» — элемент получается по правилу 10 попыток (8 из 10 и больше) и его можно ставить в программу.</li>
+        <li>Нажмите на имя, чтобы переименовать, перевести в другую группу, записать заметку или удалить.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Где хранятся данные</h3>
+      <ul class="tight">
+        <li>Только на этом телефоне или компьютере, в браузере. В интернет и в репозиторий ничего не уходит.</li>
+        <li>Чтобы не потерять список при смене телефона или очистке браузера, иногда сохраняйте копию файлом. На другом устройстве её можно загрузить.</li>
+      </ul>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn" id="ros-export">Сохранить копию</button>
+        <button type="button" class="btn" id="ros-import">Загрузить копию</button>
+        <input type="file" id="ros-file" accept=".json,application/json" hidden>
+      </div>
+      <p class="ros-warn" id="ros-nostore" hidden style="margin-top:10px">На этой странице браузер не даёт сохранять данные: список пропадёт после закрытия. Откройте сайт на GitHub Pages или установите его как приложение.</p>
+    </div>
+  </div>
+  <div class="ros-bar">
+    <div class="seg" id="ros-groups" role="group" aria-label="Группа"></div>
+    <form class="ros-add" id="ros-add"><input id="ros-name" placeholder="Имя ученика" autocomplete="off" aria-label="Имя ученика" maxlength="60"><button class="btn pri" type="submit">Добавить</button></form>
+  </div>
+  <div class="st-legend" id="ros-legend"></div>
+  <div class="mx-wrap"><table class="mx" id="ros-table"></table></div>
+  <dialog class="ros-dlg" id="ros-dlg">
+    <form method="dialog" id="ros-form">
+      <h3 id="ros-dlg-h">Ученик</h3>
+      <label>Имя<input name="name" required maxlength="60" autocomplete="off"></label>
+      <label>Группа<select name="g"></select></label>
+      <label>Заметка<textarea name="note" rows="3" maxlength="500" placeholder="Например: недокрут на Лутце, работаем над ребром"></textarea></label>
+      <div class="row">
+        <button type="button" class="btn del" id="ros-del">Удалить</button>
+        <span style="display:flex;gap:8px"><button type="button" class="btn" id="ros-cancel">Отмена</button><button type="submit" class="btn pri" value="save">Сохранить</button></span>
+      </div>
+    </form>
+  </dialog>
 </section>
 
 <!-- ============ REQUIREMENTS ============ -->
@@ -661,7 +772,30 @@ tr:last-child td{border-bottom:0}
 </div>
 </div>
 
+<div class="run" id="run" hidden role="dialog" aria-modal="true" aria-labelledby="run-title">
+  <div class="run-top"><span class="run-title" id="run-title"></span><button type="button" class="run-x" id="run-close">Закрыть</button></div>
+  <div class="run-main">
+    <div class="run-step" id="run-step"></div>
+    <div class="run-text" id="run-text"></div>
+    <div class="run-clock" id="run-clock" aria-live="off"></div>
+    <div class="run-segs" id="run-segs"></div>
+    <div class="run-meta"><span id="run-left"></span><span id="run-end"></span></div>
+    <div class="run-next" id="run-next"></div>
+  </div>
+  <div class="run-ctl">
+    <button type="button" id="run-prev" aria-label="Предыдущий блок">‹ Назад</button>
+    <button type="button" class="go" id="run-go">Старт</button>
+    <button type="button" id="run-plus" aria-label="Добавить минуту">+1 мин</button>
+    <button type="button" id="run-next-b" aria-label="Следующий блок">Далее ›</button>
+  </div>
+</div>
+
 <script>
+/* ---------- занятия, которые можно провести с таймером ---------- */
+const SESS=[];
+const reg=(name,blocks)=>{SESS.push({name,blocks});return SESS.length-1};
+const runBtn=(name,blocks)=>`<button type="button" class="runbtn" data-run="${reg(name,blocks)}">▶ Провести занятие</button>`;
+
 /* ---------- недельные планы ---------- */
 const LOAD={hi:'var(--red)',mid:'var(--accent)',lo:'var(--ok)'};
 const C={jump:['r','Прыжки: высокая'],jumpm:['','Прыжки: средняя'],tech:['','Техника'],sp:['','КП'],fs:['w','ПП'],spin:['','Вращения'],nospin:['w','Без вращений'],cardio:['w','Дыхалка'],rec:['g','Восстановление'],model:['r','Модель старта'],ofp:['g','ОФП'],steps:['','Шаги']};
@@ -843,7 +977,7 @@ function renderDays(el,days){
   el.innerHTML=days.map(day=>`<div class="day" data-d="${day.d}"><div class="dayname"><span>${day.d}</span>${day.p?`<span class="prog ${day.p==='ПП'?'fs':''}">${day.p}</span>`:''}</div>${day.s.map(s=>{
     if(s.off)return `<div class="session off"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div></div>`;
     if(s.comp)return `<article class="session comp"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div>${s.f?`<p class="s-foot">${s.f}</p>`:''}</article>`;
-    return `<article class="session" style="--load:${LOAD[s.load]}"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div><div class="chips">${s.c.map(chip).join('')}</div><ul class="blocks">${s.b.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul>${s.f?`<p class="s-foot">${s.f}</p>`:''}</article>`;
+    return `<article class="session" style="--load:${LOAD[s.load]}"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div><div class="chips">${s.c.map(chip).join('')}</div><ul class="blocks">${s.b.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul>${s.f?`<p class="s-foot">${s.f}</p>`:''}${runBtn(`${day.d}${s.t?' · '+s.t:''} · ${s.name}`,s.b)}</article>`;
   }).join('')}</div>`).join('');
   selectDay(el,daySel[el.id]);
 }
@@ -1226,12 +1360,180 @@ function renderCalendar(){
     const isToday=thu===today?'Чт — сегодня':sun===today?'Вс — сегодня':'';
     const blocks=lessonBlocks(p).map(([mm,x])=>`<li><span class="m">${mm}′</span><span>${x}</span></li>`).join('');
     const lv=p.ctrl?'':`<div class="cal-levels"><div><b>Бронза</b>${p.lv.B}</div><div><b>Серебро</b>${p.lv.S}</div><div><b>Золото</b>${p.lv.G}</div></div>`;
-    html+=`<article class="cal-week${past?' past':''}${now?' now':''}" style="--pc:${p.pc}"><div class="cal-head"><span class="cal-dates">Чт ${fmt(thu)} · Вс ${fmt(sun)}</span><span class="cal-pair">${p.name}</span>${isToday?`<span class="cal-badge today">${isToday}</span>`:''}${note?`<span class="cal-badge${/Праздник/.test(note)?' warn':''}">${note}</span>`:''}</div>${lv}<details${now?' open':''}><summary>План занятия (одинаковый в Чт и Вс)</summary><ul class="blocks" style="margin-top:8px">${blocks}</ul></details></article>`;
+    html+=`<article class="cal-week${past?' past':''}${now?' now':''}" style="--pc:${p.pc}"><div class="cal-head"><span class="cal-dates">Чт ${fmt(thu)} · Вс ${fmt(sun)}</span><span class="cal-pair">${p.name}</span>${isToday?`<span class="cal-badge today">${isToday}</span>`:''}${note?`<span class="cal-badge${/Праздник/.test(note)?' warn':''}">${note}</span>`:''}</div>${lv}<details${now?' open':''}><summary>План занятия (одинаковый в Чт и Вс)</summary><ul class="blocks" style="margin-top:8px">${blocks}</ul><div style="margin-top:10px">${runBtn(`${p.name} · Чт ${fmt(thu)} · Вс ${fmt(sun)}`,lessonBlocks(p))}</div></details></article>`;
   });
   html+='</div>';
   document.getElementById('cal-list').innerHTML=html;
 }
 renderCalendar();
+
+/* ---------- провести занятие: блоки по очереди, таймер, сигнал в конце блока ---------- */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const el=$('run');
+  const R={s:null,i:0,left:0,end:0,on:false,done:false,iv:0,wl:null,ac:null};
+  const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+  const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+  const blockMs=i=>R.s.blocks[i][0]*60000;
+  const curLeft=()=>R.on?Math.max(0,R.end-Date.now()):R.left;
+  function beep(n=2){
+    try{navigator.vibrate&&navigator.vibrate([250,120,250]);}catch(e){}
+    try{
+      R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)();
+      for(let k=0;k<n;k++){const o=R.ac.createOscillator(),g=R.ac.createGain(),t=R.ac.currentTime+k*0.32;
+        o.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.4,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.25);
+        o.connect(g).connect(R.ac.destination);o.start(t);o.stop(t+0.27);}
+    }catch(e){}
+  }
+  async function lock(on){
+    try{
+      if(on&&'wakeLock' in navigator&&!R.wl){R.wl=await navigator.wakeLock.request('screen');R.wl.addEventListener('release',()=>{R.wl=null});}
+      if(!on&&R.wl){await R.wl.release();R.wl=null;}
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange',()=>{if(!el.hidden&&R.on&&document.visibilityState==='visible')lock(true)});
+  function go(i){
+    R.i=i;R.done=false;R.left=blockMs(i);
+    if(R.on)R.end=Date.now()+R.left;
+    paint();
+  }
+  function finish(){R.on=false;R.done=true;R.left=0;lock(false);beep(3);paint();}
+  function tick(){
+    if(R.on&&Date.now()>=R.end){
+      if(R.i<R.s.blocks.length-1){beep(2);go(R.i+1);}else finish();
+      return;
+    }
+    paint();
+  }
+  function paint(){
+    const b=R.s.blocks,n=b.length,left=curLeft();
+    el.classList.toggle('paused',!R.on&&!R.done);el.classList.toggle('finished',R.done);
+    $('run-step').textContent=R.done?'Занятие окончено':`Блок ${R.i+1} из ${n} · ${b[R.i][0]} мин`;
+    $('run-text').innerHTML=R.done?'Все блоки пройдены.':b[R.i][1];
+    $('run-clock').textContent=R.done?'Готово':mmss(left);
+    const rest=R.done?0:left+b.slice(R.i+1).reduce((a,x)=>a+x[0]*60000,0);
+    $('run-left').textContent=R.done?'':`До конца занятия ${mmss(rest)}`;
+    if(R.done)$('run-end').textContent='';
+    else{const e=new Date(Date.now()+rest);$('run-end').textContent=R.on?`Закончим в ${e.getHours()}:${String(e.getMinutes()).padStart(2,'0')}`:'Пауза';}
+    $('run-next').textContent=R.done?'':R.i<n-1?`Дальше: ${b[R.i+1][0]} мин — ${plain(b[R.i+1][1])}`:'Это последний блок';
+    $('run-segs').querySelectorAll('button').forEach((x,k)=>{
+      x.className=R.done||k<R.i?'done':k===R.i?'cur':'';
+      x.firstChild.style.width=k===R.i&&!R.done?`${100*(1-left/blockMs(k))}%`:'0';
+    });
+    $('run-go').textContent=R.done?'Сначала':R.on?'Пауза':(left<blockMs(R.i)?'Продолжить':'Старт');
+    $('run-prev').disabled=R.i===0&&!R.done;
+    $('run-next-b').disabled=R.done;$('run-plus').disabled=R.done;
+  }
+  function open(k){
+    R.s=SESS[k];if(!R.s)return;
+    R.on=false;R.done=false;R.i=0;R.left=blockMs(0);
+    const total=R.s.blocks.reduce((a,x)=>a+x[0],0);
+    $('run-title').textContent=`${R.s.name} · ${total} мин`;
+    $('run-segs').innerHTML=R.s.blocks.map((x,k)=>`<button type="button" style="flex:${x[0]} 1 0" data-k="${k}" aria-label="Блок ${k+1}: ${x[0]} мин"><i></i></button>`).join('');
+    el.hidden=false;document.body.style.overflow='hidden';
+    try{history.pushState({run:1},'')}catch(e){}
+    clearInterval(R.iv);R.iv=setInterval(tick,250);
+    paint();$('run-go').focus();
+  }
+  function close(fromHistory){
+    if(el.hidden)return;
+    R.on=false;clearInterval(R.iv);lock(false);
+    el.hidden=true;document.body.style.overflow='';
+    if(!fromHistory){try{if(history.state&&history.state.run)history.back()}catch(e){}}
+  }
+  addEventListener('popstate',()=>close(true));
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b)open(+b.dataset.run)});
+  $('run-close').addEventListener('click',()=>{if(R.on&&!confirm('Остановить занятие?'))return;close(false)});
+  $('run-go').addEventListener('click',()=>{
+    if(R.done){go(0);return;}
+    if(R.on){R.left=curLeft();R.on=false;lock(false);}
+    else{R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)();R.ac.resume&&R.ac.resume();R.end=Date.now()+R.left;R.on=true;lock(true);}
+    paint();
+  });
+  $('run-prev').addEventListener('click',()=>{if(R.done){R.done=false;go(R.s.blocks.length-1);return;}if(R.i>0)go(R.i-1)});
+  $('run-next-b').addEventListener('click',()=>{if(R.i<R.s.blocks.length-1)go(R.i+1);else finish()});
+  $('run-plus').addEventListener('click',()=>{R.left=curLeft()+60000;if(R.on)R.end=Date.now()+R.left;paint()});
+  $('run-segs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)});
+  document.addEventListener('keydown',e=>{if(el.hidden)return;if(e.key==='Escape'){e.preventDefault();$('run-close').click()}});
+})();
+
+/* ---------- ученики: статусы элементов, хранятся только в этом браузере ---------- */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const KEY='coachRoster';
+  const GROUPS={senior:'КМС · МС',junior:'1–2 разряд',amateur:'Любители'};
+  const JUMPS=['S','T','Lo','F','Lz','A'];
+  const SPINS_PRO=['Волчок','Либела','Заклон','Бильман','Комбинированное','Со сменой ноги','Прыжок во вращение'];
+  const SPINS_AM=['Винт','Волчок','Либела','Со сменой ноги','Заклон'];
+  const SETS={
+    senior:[['Двойные',JUMPS.map(j=>'2'+j)],['Тройные',JUMPS.map(j=>'3'+j)],['Вращения',SPINS_PRO]],
+    junior:[['Двойные',JUMPS.map(j=>'2'+j)],['Тройные',JUMPS.map(j=>'3'+j)],['Вращения',SPINS_PRO]],
+    amateur:[['Одинарные',JUMPS.map(j=>'1'+j)],['Двойные',JUMPS.slice(0,5).map(j=>'2'+j)],['Вращения',SPINS_AM]]
+  };
+  const SHORT={'Комбинированное':'Комб.','Со сменой ноги':'Смена ноги','Прыжок во вращение':'Прыжок во вр.'};
+  const ST=[['·','не начинали'],['◔','учит'],['◑','получается'],['●','освоил'],['★','стабильно']];
+  let canStore=true,data={v:1,athletes:[]},group='amateur';
+  try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.athletes))data=d;}group=localStorage.getItem(KEY+':g')||group;
+    localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t');}catch(e){canStore=false}
+  if(!GROUPS[group])group='amateur';
+  $('ros-nostore').hidden=canStore;
+  const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false;$('ros-nostore').hidden=false}};
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('ros-legend').innerHTML=ST.map((s,k)=>`<span><span class="st s${k}">${s[0]}</span>${s[1]}</span>`).join('');
+  function renderGroups(){
+    $('ros-groups').innerHTML=Object.entries(GROUPS).map(([k,n])=>{const c=data.athletes.filter(a=>a.g===k).length;return `<button type="button" data-g="${k}" aria-pressed="${k===group}">${n}${c?` · ${c}`:''}</button>`}).join('');
+  }
+  function render(){
+    renderGroups();
+    const list=data.athletes.filter(a=>a.g===group).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+    const sets=SETS[group],els=sets.flatMap(([,e])=>e);
+    const firsts=new Set(sets.map(([,e])=>e[0]));
+    let h=`<thead><tr class="sec"><th class="nm" rowspan="2" style="vertical-align:bottom;padding:7px 10px">Ученик</th>${sets.map(([n,e])=>`<th colspan="${e.length}">${n}</th>`).join('')}</tr>`;
+    h+=`<tr>${els.map(x=>`<th class="${firsts.has(x)?'first':''}" title="${esc2(x)}">${esc2(SHORT[x]||x)}</th>`).join('')}</tr></thead>`;
+    if(!list.length){h+=`<tbody><tr><td class="ros-empty" colspan="${els.length+1}">В группе «${GROUPS[group]}» пока никого. Добавьте учеников полем выше.</td></tr></tbody>`;$('ros-table').innerHTML=h;return;}
+    h+='<tbody>'+list.map(a=>`<tr><td class="nm"><button type="button" data-edit="${a.id}" title="${esc2(a.note||'Изменить')}">${esc2(a.name)}${a.note?`<small>${esc2(a.note)}</small>`:''}</button></td>${els.map(x=>{const s=Math.min(4,Math.max(0,Math.floor(+(a.st||{})[x]||0)));return `<td class="c${firsts.has(x)?' first':''}"><button type="button" data-a="${a.id}" data-el="${esc2(x)}" aria-label="${esc2(a.name)}, ${esc2(x)}: ${ST[s][1]}"><span class="st s${s}">${ST[s][0]}</span></button></td>`}).join('')}</tr>`).join('')+'</tbody>';
+    h+=`<tfoot><tr><td class="nm" style="padding:7px 10px;font-family:var(--f-body)">Освоили</td>${els.map(x=>{const c=list.filter(a=>((a.st||{})[x]||0)>=3).length;return `<td class="${firsts.has(x)?'first':''}">${c?`${c}/${list.length}`:'–'}</td>`}).join('')}</tr></tfoot>`;
+    $('ros-table').innerHTML=h;
+  }
+  $('ros-groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;group=b.dataset.g;try{localStorage.setItem(KEY+':g',group)}catch(e){}render()});
+  $('ros-add').addEventListener('submit',e=>{e.preventDefault();const n=$('ros-name').value.trim();if(!n)return;data.athletes.push({id:uid(),name:n,g:group,st:{},note:''});save();$('ros-name').value='';render();$('ros-name').focus()});
+  $('ros-table').addEventListener('click',e=>{
+    const c=e.target.closest('button[data-a]');
+    if(c){const a=data.athletes.find(x=>x.id===c.dataset.a);if(!a)return;a.st=a.st||{};const k=c.dataset.el;a.st[k]=(((a.st[k]||0)+1)%ST.length);if(!a.st[k])delete a.st[k];a.upd=new Date().toISOString().slice(0,10);save();render();
+      const again=$('ros-table').querySelector(`button[data-a="${a.id}"][data-el="${CSS.escape(k)}"]`);again&&again.focus();return;}
+    const ed=e.target.closest('button[data-edit]');if(ed)openEdit(ed.dataset.edit);
+  });
+  const dlg=$('ros-dlg'),form=$('ros-form');let editing=null;
+  form.elements.g.innerHTML=Object.entries(GROUPS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+  function openEdit(id){
+    editing=data.athletes.find(x=>x.id===id);if(!editing)return;
+    form.elements.name.value=editing.name;form.elements.g.value=editing.g;form.elements.note.value=editing.note||'';
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  }
+  const closeDlg=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open');editing=null};
+  form.addEventListener('submit',e=>{e.preventDefault();if(!editing)return;const n=form.elements.name.value.trim();if(!n)return;
+    editing.name=n;editing.g=form.elements.g.value;editing.note=form.elements.note.value.trim();save();closeDlg();render();});
+  $('ros-cancel').addEventListener('click',closeDlg);
+  $('ros-del').addEventListener('click',()=>{if(!editing)return;if(!confirm(`Удалить ${editing.name} и все отметки? Вернуть можно только из сохранённой копии.`))return;
+    data.athletes=data.athletes.filter(x=>x!==editing);save();closeDlg();render();});
+  $('ros-export').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ucheniki-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  });
+  $('ros-import').addEventListener('click',()=>$('ros-file').click());
+  $('ros-file').addEventListener('change',async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{const d=JSON.parse(await f.text());
+      if(!d||!Array.isArray(d.athletes)||d.athletes.some(a=>!a||typeof a.name!=='string'||!GROUPS[a.g]))throw new Error('format');
+      if(!confirm(`В копии ${d.athletes.length} учеников. Заменить ими текущий список (${data.athletes.length})?`))return;
+      data={v:1,athletes:d.athletes.map(a=>({id:String(a.id||uid()),name:a.name.slice(0,60),g:a.g,note:String(a.note||'').slice(0,500),st:a.st&&typeof a.st==='object'?a.st:{},upd:a.upd}))};
+      save();render();
+    }catch(err){alert('Не получилось прочитать файл: это не копия списка учеников.')}
+  });
+  render();
+})();
 
 /* ---------- переключатель темы: как в системе → светлая → тёмная ---------- */
 (()=>{
@@ -1271,4 +1573,4 @@ tabs.forEach(t=>t.addEventListener('click',()=>{show(t.dataset.tab);t.scrollInto
 let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem('tab')||''}catch(e){}}
 show(start||'senior');
 </script>
-</body></html>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
