@@ -1928,6 +1928,7 @@ draw();drawChains();
 TRACE.viewer(document.getElementById('tr-main'));
 (()=>{ // схема из карточки упражнения — в отдельном окне
   const dlg=document.getElementById('tr-dlg');
+  document.body.appendChild(dlg); // окно лежало внутри скрытой панели «База»: открытое из другого экрана, оно было невидимым и блокировало всё
   document.addEventListener('click',e=>{
     const b=e.target.closest('.trbtn');if(!b)return;
     const old=document.getElementById('tr-dlg-body'),fresh=old.cloneNode(false);old.replaceWith(fresh);
