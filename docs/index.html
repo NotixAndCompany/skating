@@ -1162,6 +1162,25 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
 .sp-nav .btn{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style>
+/* ---------- «Сегодня»: плитки тренировок ---------- */
+.tiles{display:grid;gap:12px}
+.hrow.tile{gap:8px;padding:14px 14px 10px;border-left:4px solid var(--pc);background:var(--bg)}
+.tile-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile-time{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile-time svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile-t{font-size:18px;line-height:1.3;font-weight:600}
+.tile-m{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;color:var(--muted)}
+.hrow.tile .runbtn.big{width:100%;justify-content:center;min-height:50px;margin-top:2px}
+.hrow.tile .prof{margin:0}
+details.more{margin-top:2px}
+details.more>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600;font-size:14px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:'▾';margin-left:6px;transition:transform .15s}
+details.more[open]>summary::after{transform:rotate(180deg)}
+details.more details.pool{background:var(--surface);margin-top:10px}
+.hcard{gap:16px}
+</style>
+<style>
 /* ---------- профили занятий: бейдж, пул упражнений ---------- */
 .prof{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent)}
 .hrow-t .prof{margin-top:6px;justify-self:start}
@@ -2712,7 +2731,9 @@ function renderHome(still){
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const today=iso(n),selIso=iso(selDate);
   const sum=b=>b.reduce((a,x)=>a+x[0],0);
-  const sessRow=(name,sub,label,blocks,prof='')=>`<div class="hrow"><div class="hrow-top"><div class="hrow-t"><b>${name}</b><span>${sub}</span>${profBadge(prof)}</div>${runBtn(label,blocks,'▶ Начать','big',prof)}</div><details><summary>Что в занятии</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul></details>${poolHtml(prof)}</div>`;
+  const TIMEI={'Утро':'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>','Вечер':'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
+  /* плитка тренировки: время и тип сверху, название, длительность, большая кнопка, состав и пул — под одной строкой «Состав» */
+  const sessRow=(time,name,meta,note,label,blocks,prof='')=>`<div class="hrow tile" style="--pc:${prof&&PROFILES[prof]?PROFILES[prof].c:'var(--line)'}"><div class="tile-h"><span class="tile-time"><svg viewBox="0 0 24 24" aria-hidden="true">${TIMEI[time]||'<circle cx="12" cy="12" r="3"/>'}</svg>${time||'Лёд'}</span>${profBadge(prof)}</div><b class="tile-t">${name}</b><div class="tile-m"><span>${meta}</span>${note?`<span>${note}</span>`:''}</div>${runBtn(label,blocks,'▶ Начать','big',prof)}<details class="more"><summary>Состав и пул упражнений</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul>${poolHtml(prof)}</details></div>`;
   let amToday=false;
   function proCard(g,title,color){
     const wk=weekState[g],plan=PLANS[g][wk],day=plan.days.find(d=>d.d===dn);
@@ -2720,10 +2741,10 @@ function renderHome(still){
     (day?day.s:[]).forEach(s=>{
       if(s.off)rows+=`<div class="hrow off">${s.t?s.t+' · ':''}${s.name}</div>`;
       else if(s.comp)rows+=`<div class="hrow comp"><b>Старт: ${s.name}</b>${s.f?`<span>${s.f}</span>`:''}</div>`;
-      else rows+=sessRow(`${s.t?s.t+' · ':''}${s.name}`,`${sum(s.b)} мин · ${s.b.length} блоков${s.f?' · '+s.f:''}`,`${title} · ${dn} · ${s.t} · ${s.name}`,s.b,profOf(s.c));
+      else rows+=sessRow(s.t||'',s.name,`${sum(s.b)} мин · ${s.b.length} блоков`,s.f||'',`${title} · ${dn} · ${s.t} · ${s.name}`,s.b,profOf(s.c));
     });
     if(!rows)rows='<div class="hrow off">Занятий нет</div>';
-    return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:${color}">${ico('star')}</span><h2>${title}</h2></div>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div>${rows}</article>`;
+    return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:${color}">${ico('star')}</span><h2>${title}</h2></div>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div><div class="tiles">${rows}</div></article>`;
   }
   function amateurCard(){
     const dates=[];
@@ -2735,9 +2756,9 @@ function renderHome(still){
     const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;amToday=!!exact;
     const x=dd(date);
     const when=isToday?'Сегодня':`${wd}, ${x.d} ${MONTHS_G[x.m-1]}`;
-    let rows=sessRow(`Лёд · 60 мин`,`${p.name}`,`Любители · ${p.name} · ${wd} ${fmt(date)}`,lessonBlocks(p),'amat');
-    if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow(`${o.name}`,`${sum(o.b)} мин до льда`,`Любители · ${o.name}`,o.b,'amat')+rows;}
-    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div><span class="hcard-sub">${exact?(isToday?'Занятие сегодня':'Занятие '+when):'Ближайшее занятие: '+when}</span></div>${isToday?'':''}${rows}${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
+    const lb=lessonBlocks(p);let rows=sessRow('Лёд',p.name,`${sum(lb)} мин · ${lb.length} блоков`,'',`Любители · ${p.name} · ${wd} ${fmt(date)}`,lb,'amat');
+    if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow('Перед льдом',o.name,`${sum(o.b)} мин · ${o.b.length} блоков`,'',`Любители · ${o.name}`,o.b,'amat')+rows;}
+    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div><span class="hcard-sub">${exact?(isToday?'Занятие сегодня':'Занятие '+when):'Ближайшее занятие: '+when}</span></div><div class="tiles">${rows}</div>${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
   }
   const cards=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
   const cnt=['senior','junior'].reduce((a,g)=>{const d=PLANS[g][weekState[g]].days.find(x=>x.d===dn);return a+(d?d.s.filter(x=>!x.off&&!x.comp).length:0)},0)+(amToday?1:0);
