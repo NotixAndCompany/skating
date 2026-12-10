@@ -61,7 +61,7 @@ self.addEventListener('fetch',e=>{
     const cached=()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('index.html'));
     e.respondWith(new Promise(resolve=>{
       let done=false;const t=setTimeout(()=>cached().then(r=>{if(r&&!done){done=true;resolve(r)}}),4000);
-      fetch(req).then(r=>{put(req,r);if(!done){done=true;clearTimeout(t);resolve(r)}})
+      fetch(req,{cache:'no-cache'}).then(r=>{put(req,r);if(!done){done=true;clearTimeout(t);resolve(r)}})
         .catch(()=>cached().then(r=>{if(!done){done=true;clearTimeout(t);resolve(r||Response.error())}}));
     }));
     return;
