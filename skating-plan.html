@@ -2359,8 +2359,7 @@ const LADDER=[
       ${mid.length?`<section class="sp-card mid"><h3>В самый раз</h3><div class="sk-ex">${mid.map(chip).join('')}</div></section>`:''}
       ${(inf.t&&inf.t.length)?`<section class="sp-card"><h3>Советы</h3><ul>${inf.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`:''}
       <section class="sp-card"><h3>Видео</h3>
-        ${vids.length?`<ul class="sp-vids">${vids.map((v,k)=>`<li><a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.t||v.u)}</a>${k>=nb?`<button type="button" class="sp-x" data-vdel="${k-nb}" aria-label="Убрать ссылку">×</button>`:''}</li>`).join('')}</ul>`:'<p class="sk-none">Своих ссылок пока нет. Найдите ролик и добавьте его сюда: он сохранится на этом устройстве.</p>'}
-        <a class="btn sp-find" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Найти на YouTube</a>
+        ${vids.length?`<ul class="sp-vids">${vids.map((v,k)=>`<li><a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.t||v.u)}</a>${k>=nb?`<button type="button" class="sp-x" data-vdel="${k-nb}" aria-label="Убрать ссылку">×</button>`:''}</li>`).join('')}</ul>`:'<p class="sk-none">Своих ссылок пока нет. Добавьте ссылку на ролик: она сохранится на этом устройстве.</p>'}
         <form class="sp-vform" id="sp-vform"><input name="u" type="url" inputmode="url" placeholder="Ссылка на видео" required aria-label="Ссылка на видео"><input name="t" placeholder="Подпись (необязательно)" maxlength="80" aria-label="Подпись"><button class="btn pri" type="submit">Добавить</button></form>
       </section>
       <section class="sp-card"><h3>Мои заметки</h3><textarea id="sp-note" rows="3" maxlength="1000" placeholder="Что работает у ваших учеников, на что смотреть">${esc(note)}</textarea></section>
