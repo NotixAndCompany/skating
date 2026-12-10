@@ -938,7 +938,6 @@ h3{font-size:15px}
   .dock button{flex:none;padding:6px 2px}
 }
 
-.dock .dgrp button{font-size:10.5px}
 .dock .dgrp{flex:2;display:flex;background:#1b2631;border-radius:20px;padding:3px 2px}
 @media (max-width:640px){.dock .pill{width:46px}.dock button{font-size:11px}}
 @media (min-width:900px){.dock .dgrp{flex:none;flex-direction:column;border-radius:22px;padding:4px 2px;gap:4px}}
@@ -2775,9 +2774,8 @@ const SVGI={
 };
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
 const TABS=[
-  {k:'home',n:'Сегодня',root:'home'},
+  {k:'home',n:'Сегодня',root:'home',g:1},
   {k:'plans',n:'Планы',root:'plansmenu',g:1},
-  {k:'calendar',n:'Календарь',root:'calendar',g:1},
   {k:'skills',n:'Навыки',root:'skills'},
   {k:'roster',n:'Ученики',root:'roster'},
   {k:'ref',n:'Справка',root:'refmenu'}
@@ -2788,7 +2786,7 @@ const SCREENS={
   senior:{tab:'plans',title:'КМС · МС',parent:'plansmenu'},
   junior:{tab:'plans',title:'1–2 разряд',parent:'plansmenu'},
   amateur:{tab:'plans',title:'Любители',parent:'plansmenu'},
-  calendar:{tab:'calendar',title:'Календарь любителей'},
+  calendar:{tab:'plans',title:'Календарь любителей',parent:'plansmenu'},
   skills:{tab:'skills',title:'Навыки'},
   skillpage:{tab:'skills',title:'Элемент',parent:'skills'},
   base:{tab:'skills',title:'База упражнений',parent:'skills'},
@@ -2807,6 +2805,8 @@ const MENUS={
     row('senior','КМС · МС',`8 человек · ${WEEKN[weekState.senior].toLowerCase()}`,'var(--accent)','star')+
     row('junior','1–2 разряд',`8 человек · ${WEEKN[weekState.junior].toLowerCase()}`,'var(--warn)','star')+
     row('amateur','Любители','Чт и Вс · одинаковые задания','var(--ok)','star')
+  }</div><div class="mhead">Расписание</div><div class="mlist">${
+    row('calendar','Календарь любителей','Пары прыжков по неделям на 3 месяца','var(--ok)','cal')
   }</div>`,
   refmenu:()=>`<div class="mhead">Справочники</div><div class="mlist">${
     row('reqs','Требования 26/27','ISU, БСК, техтребования для любителей','var(--accent)','check')+
@@ -2821,7 +2821,7 @@ const MENUS={
 let curScreen='home',curSk=null;
 const dockEl=document.getElementById('dock'),backEl=document.getElementById('back');
 {const dbtn=t=>`<button type="button" data-tab="${t.k}"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[t.k]}</svg></span><span>${t.n}</span></button>`;
-  dockEl.innerHTML=TABS.map(t=>t.g?(t.k==='plans'?`<div class="dgrp">${dbtn(t)}`:`${dbtn(t)}</div>`):dbtn(t)).join('')}
+  dockEl.innerHTML=TABS.map(t=>t.g?(t.k==='home'?`<div class="dgrp">${dbtn(t)}`:`${dbtn(t)}</div>`):dbtn(t)).join('')}
 function show(id){
   if(id==='skillpage'&&!(window.SKILLPAGE&&SKILLPAGE.has(curSk)))id='skills';
   const sc=SCREENS[id]||(id='home',SCREENS.home);
