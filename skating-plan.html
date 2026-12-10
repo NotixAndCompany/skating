@@ -301,7 +301,8 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 .trbtns{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;align-items:center}
 .trbtn{font:600 12px var(--f-body);padding:2px 9px;border-radius:999px;border:1px solid var(--accent-soft);background:var(--accent-soft);color:var(--accent);cursor:pointer}
 .tr-dlg{width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px}
-.tr-dlg-top{display:flex;justify-content:flex-end;margin-bottom:6px}
+.tr-dlg-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.tr-dlg-top b{font-size:17px;font-weight:600;min-width:0}
 @media (max-width:640px){
   .run-ctl{gap:6px}.run-ctl button{font-size:13px;padding:16px 2px}
   .mx td.nm button{max-width:7.5em;padding:8px}
@@ -867,7 +868,7 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
     <div class="box tr-box" id="tr-main"></div>
   </div>
   <dialog class="ros-dlg tr-dlg" id="tr-dlg" aria-label="Схема следа">
-    <div class="tr-dlg-top"><span></span><button type="button" class="btn" id="tr-dlg-x">Закрыть</button></div>
+    <div class="tr-dlg-top"><b id="tr-dlg-t"></b><button type="button" class="btn" id="tr-dlg-x">Закрыть</button></div>
     <div id="tr-dlg-body"></div>
   </dialog>
 </section>
@@ -1933,6 +1934,7 @@ TRACE.viewer(document.getElementById('tr-main'));
     const b=e.target.closest('.trbtn');if(!b)return;
     const old=document.getElementById('tr-dlg-body'),fresh=old.cloneNode(false);old.replaceWith(fresh);
     TRACE.viewer(fresh,{k:b.dataset.tr});
+    document.getElementById('tr-dlg-t').textContent='Схема следа: '+TRACE.label(b.dataset.tr);
     if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
   });
   document.getElementById('tr-dlg-x').addEventListener('click',()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')});
