@@ -1,8 +1,9 @@
 /**
- * Оценки упражнений S/A/B/C для страницы «Тренировочная неделя на льду».
- * Вставьте этот код в Google Таблицу: Расширения → Apps Script.
- * Затем один раз запустите setup() и опубликуйте как веб-приложение (доступ: «Все»).
- * Читать оценки может любой, у кого есть ссылка; менять — только с ключом EDIT_KEY.
+ * Оценки упражнений S/A/B/C и синхронизация данных между устройствами для страницы «Тренировочная неделя на льду».
+ * Вставьте этот код в Google Таблицу: Расширения → Apps Script. Опубликуйте как веб-приложение (доступ: «Все»).
+ * Оценки: читать может любой, у кого есть ссылка; менять — только с ключом EDIT_KEY (его создаёт setup()).
+ * Синхронизация (ученики, финансы, заметки, типы недель): лист «sync» этой же таблицы; нужен ключ SYNC_KEY
+ * (Параметры проекта → Свойства скрипта; ключ придумывает страница: Справка → Синхронизация).
  */
 const SHEET = 'tiers';
 const VALID = ['S', 'A', 'B', 'C'];
@@ -32,6 +33,7 @@ function doGet() {
 function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (err) {}
+  if (Array.isArray(body.recs)) return syncPost_(body);
   const key = PropertiesService.getScriptProperties().getProperty('EDIT_KEY');
   if (!key || body.key !== key) return json_({ ok: false, error: 'key' });
   if (!/^[a-z0-9-]{1,80}$/.test(body.id || '')) return json_({ ok: false, error: 'id' });
@@ -63,4 +65,43 @@ function setup() {
     if (rows.length) sh.getRange(1, 1, rows.length, 2).setValues(rows);
   }
   Logger.log('Ключ редактора: ' + key);
+}
+
+/* Синхронизация: {key, recs:[{s, id, u, d, j}]} → все записи после слияния (побеждает больший u, время правки). */
+const SYNC_SHEET = 'sync';
+const HEAD = ['set', 'id', 'u', 'del', 'json', 'updated'];
+
+function syncSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName(SYNC_SHEET) || ss.insertSheet(SYNC_SHEET);
+}
+
+/* Запрос: {key, recs:[{s, id, u, d, j}]}. Ответ: все записи после слияния: побеждает запись с большим u (время правки). */
+function syncPost_(body) {
+  const key = PropertiesService.getScriptProperties().getProperty('SYNC_KEY');
+  if (!key || body.key !== key) return json_({ ok: false, error: 'key' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = syncSheet_();
+    const vals = sh.getDataRange().getValues();
+    const map = {};
+    for (let i = 1; i < vals.length; i++) {
+      const r = vals[i];
+      if (!r[0]) continue;
+      map[r[0] + '|' + r[1]] = { s: String(r[0]), id: String(r[1]), u: Number(r[2]) || 0, d: Number(r[3]) ? 1 : 0, j: String(r[4] || '') };
+    }
+    (body.recs || []).forEach(function (r) {
+      if (!r || !r.s || r.id === undefined) return;
+      const k = r.s + '|' + r.id, old = map[k], u = Number(r.u) || 0;
+      if (!old || u > old.u) map[k] = { s: String(r.s), id: String(r.id), u: u, d: r.d ? 1 : 0, j: r.d ? '' : String(r.j || '') };
+    });
+    const all = Object.keys(map).map(function (k) { return map[k]; });
+    const rows = [HEAD].concat(all.map(function (r) { return [r.s, r.id, r.u, r.d, r.j, new Date(r.u).toISOString()]; }));
+    sh.clearContents();
+    sh.getRange(1, 1, rows.length, HEAD.length).setNumberFormat('@').setValues(rows);
+    return json_({ ok: true, recs: all });
+  } finally {
+    lock.release();
+  }
 }
