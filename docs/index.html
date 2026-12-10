@@ -379,8 +379,10 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (err) {}
   if (Array.isArray(body.recs)) return syncPost_(body);
-  const key = PropertiesService.getScriptProperties().getProperty('EDIT_KEY');
-  if (!key || body.key !== key) return json_({ ok: false, error: 'key' });
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('EDIT_KEY'), skey = props.getProperty('SYNC_KEY');
+  /* Оценки ставятся и общим ключом SYNC_KEY, и прежним EDIT_KEY */
+  if (!body.key || (body.key !== key &amp;&amp; body.key !== skey)) return json_({ ok: false, error: 'key' });
   if (!/^[a-z0-9-]{1,80}$/.test(body.id || '')) return json_({ ok: false, error: 'id' });
   if (body.tier &amp;&amp; VALID.indexOf(body.tier) &lt; 0) return json_({ ok: false, error: 'tier' });
   const lock = LockService.getScriptLock();
@@ -1914,7 +1916,7 @@ document.getElementById('rows').addEventListener('click',async e=>{
 });
 
 /* ключ редактора для Google Таблицы: хранится только в этом браузере */
-const getKey=()=>{try{return localStorage.getItem('tiersKey')||''}catch(e){return ''}};
+const getKey=()=>{try{return localStorage.getItem('tiersKey')||(JSON.parse(localStorage.getItem('coachSync'))||{}).key||''}catch(e){return ''}};
 function keyForm(){
   const f=document.createElement('form');f.className='filters';f.style.marginTop='6px';
   f.innerHTML='<label for="tierkey">Ключ для оценок<input id="tierkey" type="password" autocomplete="off" placeholder="ключ из таблицы"></label><button type="submit" class="jb" style="padding:7px 12px">Сохранить ключ</button>';

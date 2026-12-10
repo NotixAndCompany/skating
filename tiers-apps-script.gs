@@ -34,8 +34,10 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (err) {}
   if (Array.isArray(body.recs)) return syncPost_(body);
-  const key = PropertiesService.getScriptProperties().getProperty('EDIT_KEY');
-  if (!key || body.key !== key) return json_({ ok: false, error: 'key' });
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('EDIT_KEY'), skey = props.getProperty('SYNC_KEY');
+  /* Оценки ставятся и общим ключом SYNC_KEY, и прежним EDIT_KEY */
+  if (!body.key || (body.key !== key && body.key !== skey)) return json_({ ok: false, error: 'key' });
   if (!/^[a-z0-9-]{1,80}$/.test(body.id || '')) return json_({ ok: false, error: 'id' });
   if (body.tier && VALID.indexOf(body.tier) < 0) return json_({ ok: false, error: 'tier' });
   const lock = LockService.getScriptLock();
