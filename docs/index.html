@@ -324,6 +324,83 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 </section>
 <section class="panel" id="plansmenu" role="tabpanel" hidden></section>
 <section class="panel" id="refmenu" role="tabpanel" hidden></section>
+<section class="panel" id="sync" role="tabpanel" hidden>
+  <div class="sync-card"><b id="sync-state"></b><span id="sync-status"></span></div>
+  <form class="sync-form" id="sync-form" autocomplete="off">
+    <label>Адрес веб-приложения<input id="sync-url" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></label>
+    <label>Ключ<input id="sync-key" placeholder="Длинный секретный ключ" spellcheck="false" autocapitalize="off"></label>
+    <div class="sync-row"><button type="button" class="btn" id="sync-gen">Придумать ключ</button><button type="button" class="btn" id="sync-copy-key">Скопировать ключ</button></div>
+    <button type="submit" class="btn pri">Подключить и синхронизировать</button>
+  </form>
+  <div class="sync-row"><button type="button" class="btn" id="sync-now">Синхронизировать сейчас</button><button type="button" class="btn" id="sync-off">Отключить</button></div>
+  <details class="sync-how"><summary>Как настроить (один раз)</summary>
+    <ol>
+      <li>На компьютере откройте <b>sheets.new</b>: создастся новая Google Таблица. Назовите её «Тренер: данные».</li>
+      <li>Расширения → Apps Script. Удалите всё в окне и вставьте код ниже (кнопка «Скопировать код»). Сохраните.</li>
+      <li>Слева «Параметры проекта» (шестерёнка) → «Свойства скрипта» → добавьте свойство <b>SYNC_KEY</b>, значение — ключ отсюда (кнопки «Придумать ключ» и «Скопировать ключ»).</li>
+      <li>Вверху «Развернуть» → «Новое развёртывание» → тип «Веб-приложение». «Выполнять от имени»: я. «У кого есть доступ»: все. Разрешите доступ (Google предупредит, что приложение не проверено: «Дополнительно» → «Перейти»).</li>
+      <li>Скопируйте адрес веб-приложения, вставьте его в поле выше, нажмите «Подключить».</li>
+      <li>На втором устройстве введите тот же адрес и ключ. Данные подтянутся сами. Не вводите там учеников заново до первой синхронизации, иначе появятся дубли.</li>
+    </ol>
+    <button type="button" class="btn" id="sync-copy-code">Скопировать код</button>
+    <textarea id="sync-code" readonly rows="8" spellcheck="false">/**
+ * Синхронизация данных страницы «Тренер» между устройствами (ученики, финансы, заметки, типы недель).
+ * Вставьте этот код в новую Google Таблицу: Расширения → Apps Script.
+ * Параметры проекта → Свойства скрипта → добавьте SYNC_KEY со своим ключом (его придумывает страница).
+ * Развернуть → Новое развёртывание → Веб-приложение: выполнять от имени «я», доступ «все».
+ * Без ключа скрипт ничего не отдаёт и не принимает. Данные лежат в листе «sync» этой таблицы.
+ */
+const SHEET = 'sync';
+const HEAD = ['set', 'id', 'u', 'del', 'json', 'updated'];
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return json_({ ok: true, info: 'trener-sync' });
+}
+
+/* Запрос: {key, recs:[{s, id, u, d, j}]}. Ответ: все записи после слияния: побеждает запись с большим u (время правки). */
+function doPost(e) {
+  let body = {};
+  try { body = JSON.parse(e.postData.contents); } catch (err) {}
+  const key = PropertiesService.getScriptProperties().getProperty('SYNC_KEY');
+  if (!key || body.key !== key) return json_({ ok: false, error: 'key' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_();
+    const vals = sh.getDataRange().getValues();
+    const map = {};
+    for (let i = 1; i &lt; vals.length; i++) {
+      const r = vals[i];
+      if (!r[0]) continue;
+      map[r[0] + '|' + r[1]] = { s: String(r[0]), id: String(r[1]), u: Number(r[2]) || 0, d: Number(r[3]) ? 1 : 0, j: String(r[4] || '') };
+    }
+    (body.recs || []).forEach(function (r) {
+      if (!r || !r.s || r.id === undefined) return;
+      const k = r.s + '|' + r.id, old = map[k], u = Number(r.u) || 0;
+      if (!old || u > old.u) map[k] = { s: String(r.s), id: String(r.id), u: u, d: r.d ? 1 : 0, j: r.d ? '' : String(r.j || '') };
+    });
+    const all = Object.keys(map).map(function (k) { return map[k]; });
+    const rows = [HEAD].concat(all.map(function (r) { return [r.s, r.id, r.u, r.d, r.j, new Date(r.u).toISOString()]; }));
+    sh.clearContents();
+    sh.getRange(1, 1, rows.length, HEAD.length).setNumberFormat('@').setValues(rows);
+    return json_({ ok: true, recs: all });
+  } finally {
+    lock.release();
+  }
+}
+</textarea>
+  </details>
+  <p class="fin-note">Синхронизируются ученики и их статусы, финансы, заметки к элементам и выбранные типы недель. Если запись изменили на двух устройствах, останется более поздняя правка. Данные лежат в вашей Google Таблице; кто знает адрес и ключ, тот имеет к ним доступ, поэтому ключ никому не давайте.</p>
+</section>
 <section class="panel" id="fin" role="tabpanel" hidden>
   <div class="fin-mon"><button type="button" class="btn" id="fin-prev" aria-label="Предыдущий месяц">‹</button><div class="fin-mt"><b id="fin-month"></b><span id="fin-total"></span></div><button type="button" class="btn" id="fin-next" aria-label="Следующий месяц">›</button></div>
   <form class="fin-add" id="fin-add" autocomplete="off">
@@ -1272,6 +1349,21 @@ details.pool h5{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter
 .fin-sum b{color:var(--ok)}
 .fin-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
 </style>
+<style>
+/* ---------- синхронизация ---------- */
+#sync{display:grid;gap:14px;align-content:start}
+.sync-card{background:var(--surface);border-radius:18px;padding:14px 16px;display:grid;gap:4px}
+.sync-card b{font-size:17px}.sync-card span{color:var(--muted);font-size:14px}
+.sync-form{display:grid;gap:10px}
+.sync-form label{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+.sync-form input{min-height:48px;width:100%;box-sizing:border-box;font:inherit;color:var(--ink)}
+.sync-row{display:flex;gap:8px;flex-wrap:wrap}.sync-row .btn{flex:1 1 150px}
+.sync-how{background:var(--surface);border-radius:18px;padding:0 16px}
+.sync-how summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.sync-how[open]{padding-bottom:16px}
+.sync-how ol{margin:0 0 12px;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.5}
+.sync-how textarea{width:100%;box-sizing:border-box;margin-top:10px;font:12px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--muted);border-radius:12px;border:1px solid var(--line);padding:10px}
+</style>
 <div class="run" id="run" hidden role="dialog" aria-modal="true" aria-labelledby="run-title">
   <div class="run-top"><span class="run-title" id="run-title"></span><button type="button" class="run-x" id="run-close">Закрыть</button></div>
   <div class="run-main">
@@ -1293,6 +1385,14 @@ details.pool h5{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter
 
 <script>
 /* ---------- занятия, которые можно провести с таймером ---------- */
+/* Синхронизация: источники данных регистрируются в SYNCSRC (list/upsert/remove/refresh), удаления запоминает TOMB */
+window.SYNCSRC={};
+window.TOMB={
+  get(){try{return JSON.parse(localStorage.getItem('coachTomb'))||{}}catch(e){return{}}},
+  put(t){try{localStorage.setItem('coachTomb',JSON.stringify(t))}catch(e){}},
+  add(set,id){const t=this.get();(t[set]=t[set]||{})[id]=Date.now();this.put(t)},
+  set(set,id,u){const t=this.get();(t[set]=t[set]||{})[id]=u;this.put(t)}
+};
 const SESS=[];
 const reg=(name,blocks,prof)=>{SESS.push({name,blocks,prof});return SESS.length-1};
 const runBtn=(name,blocks,label='▶ Провести занятие',cls='',prof='')=>`<button type="button" class="runbtn${cls?' '+cls:''}" data-run="${reg(name,blocks,prof)}">${label}</button>`;
@@ -1521,15 +1621,16 @@ function renderDays(el,days){
 const PLANS={senior,junior};
 const weekState={senior:'after',junior:'after'};
 try{const w=JSON.parse(localStorage.getItem('weeks')||'{}');Object.assign(weekState,w)}catch(e){}
-function setWeek(g,w){
+function setWeek(g,w,user){
   if(!PLANS[g][w])w='after';weekState[g]=w;
   document.querySelectorAll(`.seg[data-group="${g}"] button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.week===w)));
   document.getElementById('note-'+g).textContent=PLANS[g][w].note;
   renderDays(document.getElementById('week-'+g),PLANS[g][w].days);
   try{localStorage.setItem('weeks',JSON.stringify(weekState))}catch(e){}
+  if(user){try{localStorage.setItem('weeksU',Date.now())}catch(e){}window.SYNC&&SYNC.sched()}
 }
-document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWeek(seg.dataset.group,b.dataset.week)}));
-document.querySelectorAll('.wk[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g||b.closest('.panel').id;setWeek(g,b.dataset.go);go(g);document.querySelector(`.seg[data-group="${g}"]`).scrollIntoView({behavior:'smooth',block:'start'})}));
+document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWeek(seg.dataset.group,b.dataset.week,true)}));
+document.querySelectorAll('.wk[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g||b.closest('.panel').id;setWeek(g,b.dataset.go,true);go(g);document.querySelector(`.seg[data-group="${g}"]`).scrollIntoView({behavior:'smooth',block:'start'})}));
 setWeek('senior',weekState.senior);setWeek('junior',weekState.junior);
 renderDays(document.getElementById('week-amateur'),amateur);
 
@@ -2474,7 +2575,13 @@ const LADDER=[
       li.appendChild(f);return}
     const n=e.target.closest('[data-sk]');if(n){go('skillpage',false,{sk:+n.dataset.sk});return}
   });
-  sp.addEventListener('input',e=>{if(e.target.id!=='sp-note')return;const all=store('skillNotes');all[ALL[curI].n]=e.target.value;if(!e.target.value)delete all[ALL[curI].n];put('skillNotes',all)});
+  sp.addEventListener('input',e=>{if(e.target.id!=='sp-note')return;const all=store('skillNotes'),us=store('skillNotesU'),nm=ALL[curI].n;all[nm]=e.target.value;us[nm]=Date.now();put('skillNotes',all);put('skillNotesU',us);window.SYNC&&SYNC.sched()});
+  SYNCSRC.note={
+    list:()=>{const all=store('skillNotes'),us=store('skillNotesU');return Object.keys(us).map(n=>({id:n,u:us[n],j:{t:all[n]||''}}))},
+    upsert:(id,j,u)=>{const all=store('skillNotes'),us=store('skillNotesU');all[id]=j.t||'';us[id]=u;put('skillNotes',all);put('skillNotesU',us)},
+    remove:()=>{},
+    refresh:()=>{if(!sp.hidden&&ALL[curI])page(curI)}
+  };
   window.SKILLPAGE={has:i=>!!ALL[i],title:i=>ALL[i].n,sub:i=>ALL[i].sec.n+' · ступень '+ALL[i].st.no,render:page};
   let cur='base';try{cur=localStorage.getItem('ladSec')||cur}catch(e){}
   if(!LADDER.some(s=>s.k===cur))cur='base';
@@ -2675,7 +2782,7 @@ renderCalendar();
     localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t');}catch(e){canStore=false}
   if(!GROUPS[group])group='amateur';
   $('ros-nostore').hidden=canStore;
-  const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false;$('ros-nostore').hidden=false}};
+  const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false;$('ros-nostore').hidden=false}window.SYNC&&SYNC.sched()};
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const stOf=(a,x)=>Math.min(4,Math.max(0,Math.floor(+(a.st||{})[x]||0)));
@@ -2726,13 +2833,13 @@ renderCalendar();
     const b=e.target.closest('button[data-el]');if(!b||!openId)return;
     const a=data.athletes.find(x=>x.id===openId);if(!a)return;
     a.st=a.st||{};const k=b.dataset.el;a.st[k]=(((a.st[k]||0)+1)%ST.length);if(!a.st[k])delete a.st[k];
-    a.upd=new Date().toISOString().slice(0,10);save();
+    a.upd=new Date().toISOString().slice(0,10);a.u=Date.now();save();
     render();
     const again=$('ros-sheet-body').querySelector(`button[data-el="${CSS.escape(k)}"]`);again&&again.focus({preventScroll:true});
   });
   $('ros-list').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSheet(b.dataset.open)});
   $('ros-groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;group=b.dataset.g;try{localStorage.setItem(KEY+':g',group)}catch(e){}render()});
-  $('ros-add').addEventListener('submit',e=>{e.preventDefault();const n=$('ros-name').value.trim();if(!n)return;data.athletes.push({id:uid(),name:n,g:group,st:{},note:''});save();$('ros-name').value='';render();$('ros-name').focus()});
+  $('ros-add').addEventListener('submit',e=>{e.preventDefault();const n=$('ros-name').value.trim();if(!n)return;data.athletes.push({id:uid(),name:n,g:group,st:{},note:'',u:Date.now()});save();$('ros-name').value='';render();$('ros-name').focus()});
   /* правка имени, группы, заметки */
   const dlg=$('ros-dlg'),form=$('ros-form');let editing=null;
   form.elements.g.innerHTML=Object.entries(GROUPS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
@@ -2743,10 +2850,10 @@ renderCalendar();
   }
   const closeDlg=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open');editing=null};
   form.addEventListener('submit',e=>{e.preventDefault();if(!editing)return;const n=form.elements.name.value.trim();if(!n)return;
-    editing.name=n;editing.g=form.elements.g.value;editing.note=form.elements.note.value.trim();save();closeDlg();render();});
+    editing.name=n;editing.g=form.elements.g.value;editing.note=form.elements.note.value.trim();editing.u=Date.now();save();closeDlg();render();});
   $('ros-cancel').addEventListener('click',closeDlg);
   $('ros-del').addEventListener('click',async()=>{if(!editing)return;if(!await askYes(`Удалить ${editing.name} и все отметки? Вернуть можно только из сохранённой копии.`,'Удалить'))return;
-    const gone=editing;data.athletes=data.athletes.filter(x=>x!==gone);save();closeDlg();if(openId===gone.id)closeSheet(false);render();});
+    const gone=editing;TOMB.add('roster',gone.id);data.athletes=data.athletes.filter(x=>x!==gone);save();closeDlg();if(openId===gone.id)closeSheet(false);render();});
   /* копия файлом */
   $('ros-export').addEventListener('click',()=>{
     const name=`ucheniki-${new Date().toISOString().slice(0,10)}.json`,text=JSON.stringify(data,null,1);
@@ -2761,10 +2868,17 @@ renderCalendar();
     try{const d=JSON.parse(await f.text());
       if(!d||!Array.isArray(d.athletes)||d.athletes.some(a=>!a||typeof a.name!=='string'||!GROUPS[a.g]))throw new Error('format');
       if(!await askYes(`В копии ${d.athletes.length} учеников. Заменить ими текущий список (${data.athletes.length})?`,'Заменить'))return;
-      data={v:1,athletes:d.athletes.map(a=>({id:String(a.id||uid()),name:a.name.slice(0,60),g:a.g,note:String(a.note||'').slice(0,500),st:a.st&&typeof a.st==='object'?a.st:{},upd:a.upd}))};
+      const keep=new Set(d.athletes.map(a=>String(a.id||'')));data.athletes.forEach(a=>{if(!keep.has(a.id))TOMB.add('roster',a.id)});
+      data={v:1,athletes:d.athletes.map(a=>({id:String(a.id||uid()),name:a.name.slice(0,60),g:a.g,note:String(a.note||'').slice(0,500),st:a.st&&typeof a.st==='object'?a.st:{},upd:a.upd,u:Date.now()}))};
       save();render();
     }catch(err){askYes('Не получилось прочитать файл: это не копия списка учеников.','Понятно',null)}
   });
+  SYNCSRC.roster={
+    list:()=>data.athletes.map(a=>({id:a.id,u:a.u||0,j:a})),
+    upsert:(id,j,u)=>{const o={...j,id,u};const i=data.athletes.findIndex(a=>a.id===id);if(i<0)data.athletes.push(o);else data.athletes[i]=o;save()},
+    remove:id=>{data.athletes=data.athletes.filter(a=>a.id!==id);if(openId===id)closeSheet(true);save()},
+    refresh:()=>render()
+  };
   render();
 })();
 
@@ -2884,7 +2998,7 @@ const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
   const pad=n=>String(n).padStart(2,'0'),now=new Date();
   let ym=now.getFullYear()+'-'+pad(now.getMonth()+1),data={v:1,items:[]},canStore=true;
   try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.items))data=d}}catch(e){canStore=false}
-  const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false}};
+  const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false}window.SYNC&&SYNC.sched()};
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const e2=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const nf=n=>(Math.round(n*100)/100).toLocaleString('ru-RU');
@@ -2909,12 +3023,12 @@ const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
   $('fin-add').addEventListener('submit',e=>{e.preventDefault();
     const name=$('fin-name').value.trim(),sum=parseFloat($('fin-sum').value.replace(/\s/g,'').replace(',','.'));
     if(!name||!isFinite(sum)||sum<=0){$('fin-sum').setCustomValidity('Введите сумму числом');$('fin-sum').reportValidity();setTimeout(()=>$('fin-sum').setCustomValidity(''),2000);return}
-    data.items.push({id:uid(),name,ym,sum});save();$('fin-name').value='';$('fin-sum').value='';render();$('fin-name').focus()});
+    data.items.push({id:uid(),name,ym,sum,u:Date.now()});save();$('fin-name').value='';$('fin-sum').value='';render();$('fin-name').focus()});
   $('fin-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('fin-name').value=b.dataset.n;$('fin-sum').focus()});
   $('fin-list').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
     const it=data.items.find(i=>i.id===b.dataset.del);if(!it)return;
     if(!await askYes(`Удалить запись «${it.name} · ${nf(it.sum)}»?`,'Удалить'))return;
-    data.items=data.items.filter(i=>i!==it);save();render()});
+    TOMB.add('fin',it.id);data.items=data.items.filter(i=>i!==it);save();render()});
   $('fin-year').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(!b)return;ym=b.dataset.ym;render();window.scrollTo({top:0,behavior:'smooth'})});
   $('fin-export').addEventListener('click',()=>{
     const name=`finansy-${new Date().toISOString().slice(0,10)}.json`,text=JSON.stringify(data,null,1);
@@ -2926,10 +3040,82 @@ const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
     try{const d=JSON.parse(await f.text());
       if(!d||!Array.isArray(d.items)||d.items.some(i=>!i||typeof i.name!=='string'||!/^\d{4}-\d{2}$/.test(i.ym)||!isFinite(i.sum)))throw 1;
       if(!await askYes(`В копии ${d.items.length} записей. Заменить ими текущие (${data.items.length})?`,'Заменить'))return;
-      data={v:1,items:d.items.map(i=>({id:String(i.id||uid()),name:i.name.slice(0,60),ym:i.ym,sum:+i.sum}))};save();render();
+      const keep=new Set(d.items.map(i=>String(i.id||'')));data.items.forEach(i=>{if(!keep.has(i.id))TOMB.add('fin',i.id)});
+      data={v:1,items:d.items.map(i=>({id:String(i.id||uid()),name:i.name.slice(0,60),ym:i.ym,sum:+i.sum,u:Date.now()}))};save();render();
     }catch(err){askYes('Не получилось прочитать файл: это не копия финансов.','Понятно',null)}});
+  SYNCSRC.fin={
+    list:()=>data.items.map(i=>({id:i.id,u:i.u||0,j:i})),
+    upsert:(id,j,u)=>{const o={...j,id,u};const i=data.items.findIndex(x=>x.id===id);if(i<0)data.items.push(o);else data.items[i]=o;save()},
+    remove:id=>{data.items=data.items.filter(i=>i.id!==id);save()},
+    refresh:()=>render()
+  };
   window.FIN={render};
   render();
+})();
+
+/* ---------- синхронизация между устройствами: Google Таблица через Apps Script (sync-apps-script.gs) ---------- */
+(()=>{
+  const $=id=>document.getElementById(id),CK='coachSync';
+  const cfg=()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}};
+  const setCfg=c=>{try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}};
+  SYNCSRC.week={
+    list:()=>{const u=+localStorage.getItem('weeksU')||0;return u?[{id:'weeks',u,j:{senior:weekState.senior,junior:weekState.junior}}]:[]},
+    upsert:(id,j,u)=>{['senior','junior'].forEach(g=>{if(j[g])setWeek(g,j[g])});try{localStorage.setItem('weeksU',u)}catch(e){}},
+    remove:()=>{},refresh:()=>{}
+  };
+  const S={busy:false,running:false,t:0,msg:'',ok:true};
+  const fmt=ts=>new Date(ts).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  function paint(){
+    const c=cfg(),on=!!(c.url&&c.key);
+    if(!$('sync-state'))return;
+    $('sync-state').textContent=on?'Синхронизация включена':'Не настроена';
+    $('sync-state').style.color=on?'var(--ok)':'var(--muted)';
+    $('sync-status').textContent=S.msg||(on?(c.last?'Последняя: '+fmt(c.last):'Ещё не синхронизировали'):'Настройте один раз, инструкция ниже.');
+    $('sync-status').style.color=S.ok?'':'var(--red)';
+  }
+  async function run(manual){
+    const c=cfg();
+    if(!c.url||!c.key){if(manual){S.msg='Введите адрес и ключ';S.ok=false;paint()}return}
+    if(S.running)return;S.running=true;S.ok=true;S.msg='Синхронизация…';paint();
+    try{
+      const tomb=TOMB.get(),recs=[];
+      Object.keys(SYNCSRC).forEach(s=>SYNCSRC[s].list().forEach(r=>recs.push({s,id:String(r.id),u:r.u||1,d:0,j:JSON.stringify(r.j)})));
+      Object.keys(tomb).forEach(s=>Object.keys(tomb[s]).forEach(id=>recs.push({s,id,u:tomb[s][id],d:1,j:''})));
+      const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,recs})});
+      const res=await r.json();
+      if(!res.ok)throw new Error(res.error==='key'?'Неверный ключ':'Ошибка сервера');
+      S.busy=true;let got=0;
+      res.recs.forEach(rec=>{
+        const src=SYNCSRC[rec.s];if(!src)return;
+        const loc=src.list().find(x=>String(x.id)===rec.id);
+        if(rec.d){if(loc&&(loc.u||1)<=rec.u){src.remove(rec.id);TOMB.set(rec.s,rec.id,rec.u);got++}else if(!loc)TOMB.set(rec.s,rec.id,rec.u)}
+        else if(!loc||(loc.u||1)<rec.u){let j;try{j=JSON.parse(rec.j)}catch(e){return}src.upsert(rec.id,j,rec.u);got++}
+      });
+      Object.keys(SYNCSRC).forEach(s=>SYNCSRC[s].refresh());
+      const c2=cfg();c2.last=Date.now();setCfg(c2);
+      S.msg='Готово: получено изменений '+got;
+    }catch(e){
+      S.ok=false;S.msg=e instanceof TypeError||/Failed to fetch|NetworkError/.test(String(e))?'Нет связи с Google. Повторим позже.':String(e.message||e);
+    }finally{S.busy=false;S.running=false;paint()}
+  }
+  S.sched=()=>{if(S.busy)return;const c=cfg();if(!c.url||!c.key)return;clearTimeout(S.t);S.t=setTimeout(()=>run(false),2500)};
+  S.render=()=>{const c=cfg();$('sync-url').value=c.url||'';$('sync-key').value=c.key||'';paint()};
+  S.run=run;
+  window.SYNC=S;
+  $('sync-gen').addEventListener('click',()=>{const a=new Uint8Array(20);crypto.getRandomValues(a);$('sync-key').value=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')});
+  const copy=async(text,btn)=>{const old=btn.textContent;try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}btn.textContent='Скопировано';setTimeout(()=>btn.textContent=old,1500)};
+  $('sync-copy-key').addEventListener('click',e=>{if($('sync-key').value)copy($('sync-key').value,e.currentTarget)});
+  $('sync-copy-code').addEventListener('click',e=>copy($('sync-code').value,e.currentTarget));
+  $('sync-form').addEventListener('submit',e=>{e.preventDefault();
+    const url=$('sync-url').value.trim(),key=$('sync-key').value.trim();
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){S.msg='Адрес должен выглядеть как https://script.google.com/macros/s/…/exec';S.ok=false;paint();return}
+    if(key.length<16){S.msg='Ключ слишком короткий: нужно не меньше 16 символов';S.ok=false;paint();return}
+    const c=cfg();c.url=url;c.key=key;setCfg(c);run(true)});
+  $('sync-now').addEventListener('click',()=>run(true));
+  $('sync-off').addEventListener('click',async()=>{if(!await askYes('Отключить синхронизацию на этом устройстве? Данные останутся здесь и в таблице.','Отключить'))return;setCfg({});S.msg='';S.ok=true;S.render()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')run(false)});
+  setTimeout(()=>run(false),1500);
+  paint();
 })();
 
 const TABS=[
@@ -2957,7 +3143,8 @@ const SCREENS={
   'info-amateur':{tab:'ref',title:'Любители: правила',parent:'refmenu'},
   'info-skills':{tab:'ref',title:'Навыки и база',parent:'refmenu'},
   'info-roster':{tab:'ref',title:'Как вести учеников',parent:'refmenu'},
-  fin:{tab:'ref',title:'Финансы',parent:'refmenu'}
+  fin:{tab:'ref',title:'Финансы',parent:'refmenu'},
+  sync:{tab:'ref',title:'Синхронизация',parent:'refmenu'}
 };
 const row=(id,t,sub,color,ic,view)=>`<button type="button" class="mrow" data-go-panel="${id}"${view?` data-view="${view}"`:''} style="--c:${color}"><span class="mi">${ico(ic)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true">${SVGI.go}</svg></button>`;
 const MENUS={
@@ -2969,7 +3156,8 @@ const MENUS={
     row('calendar','Календарь любителей','Пары прыжков по неделям на 3 месяца','var(--ok)','cal')
   }</div>`,
   refmenu:()=>`<div class="mhead">Учёт</div><div class="mlist">${
-    row('fin','Финансы','Кто и сколько передал, по месяцам','var(--ok)','chart')
+    row('fin','Финансы','Кто и сколько передал, по месяцам','var(--ok)','chart')+
+    row('sync','Синхронизация','Данные между телефоном и компьютером','var(--accent)','check')
   }</div><div class="mhead">Справочники</div><div class="mlist">${
     row('reqs','Требования 26/27','ISU, БСК, техтребования для любителей','var(--accent)','check')+
     row('norms','Нормы и методика','Нагрузка, совместимость занятий, 10 попыток','var(--warn)','chart')
@@ -2998,6 +3186,7 @@ function show(id){
   if(id==='home')renderHome();
   if(id==='skillpage')SKILLPAGE.render(curSk);
   if(id==='fin'&&window.FIN)FIN.render();
+  if(id==='sync'&&window.SYNC)SYNC.render();
   if(MENUS[id])document.getElementById(id).innerHTML=MENUS[id]();
   const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=!['refmenu','reqs','norms','info-plans','info-amateur','info-skills','info-roster'].includes(id);
 }
