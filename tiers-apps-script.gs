@@ -102,6 +102,6 @@ function syncPost_(body) {
     sh.getRange(1, 1, rows.length, HEAD.length).setNumberFormat('@').setValues(rows);
     return json_({ ok: true, recs: all });
   } finally {
-    lock.release();
+    lock.releaseLock();
   }
 }
