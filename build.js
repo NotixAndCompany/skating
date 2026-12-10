@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DOCS = path.join(__dirname, 'docs');
-const { iconPng, ICON_SVG } = require('./icon');
+const { iconPng, iconMaskable, ICON_SVG } = require('./icon');
 
 /* ---------- страница ---------- */
 const src = fs.readFileSync(path.join(__dirname, 'skating-plan.html'), 'utf8');
@@ -40,7 +40,7 @@ const manifest = {
   icons: [
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }
   ]
 };
@@ -49,7 +49,7 @@ const manifest = {
 const ver = crypto.createHash('sha1').update(out).digest('hex').slice(0, 10);
 const sw = `// Работа без интернета. Собирается build.js, руками не править.
 const CACHE='skating-${ver}';
-const CORE=['./','index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'];
+const CORE=['./','index.html','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('skating-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const put=(req,res)=>{if(res&&res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(req,c))}return res};
@@ -79,4 +79,5 @@ fs.writeFileSync(path.join(DOCS, 'manifest.webmanifest'), JSON.stringify(manifes
 fs.writeFileSync(path.join(DOCS, 'sw.js'), sw);
 fs.writeFileSync(path.join(DOCS, 'icon.svg'), ICON_SVG);
 for (const s of [180, 192, 512]) fs.writeFileSync(path.join(DOCS, `icon-${s}.png`), iconPng(s));
+fs.writeFileSync(path.join(DOCS, 'icon-maskable-512.png'), iconMaskable(512));
 console.log('docs/ готов: index.html', out.length, 'байт, кэш', ver);

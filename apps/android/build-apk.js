@@ -8,7 +8,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
-const { iconPng } = require('../../icon');
+const { iconPng, iconLayer } = require('../../icon');
 
 const ROOT = path.join(__dirname, '..', '..');
 const UNITY = 'C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Data/PlaybackEngines/AndroidPlayer';
@@ -34,8 +34,16 @@ fs.mkdirSync(W, { recursive: true });
 const DENS = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 for (const [d, px] of Object.entries(DENS)) {
   fs.mkdirSync(path.join(W, 'res', 'mipmap-' + d), { recursive: true });
-  fs.writeFileSync(path.join(W, 'res', 'mipmap-' + d, 'ic_launcher.png'), iconPng(px));
+  fs.writeFileSync(path.join(W, 'res', 'mipmap-' + d, 'ic_launcher.png'), iconPng(px, { round: true }));   // Android до 8.0
 }
+/* адаптивная иконка (Android 8+, на Pixel 13+ ещё и тематическая): слои 108 dp, знак внутри безопасной зоны */
+fs.mkdirSync(path.join(W, 'res', 'drawable-nodpi'), { recursive: true });
+fs.mkdirSync(path.join(W, 'res', 'mipmap-anydpi-v26'), { recursive: true });
+for (const [name, layer] of [['ic_launcher_bg', 'bg'], ['ic_launcher_fg', 'fg'], ['ic_launcher_mono', 'mono']])
+  fs.writeFileSync(path.join(W, 'res', 'drawable-nodpi', name + '.png'), iconLayer(432, layer));
+fs.writeFileSync(path.join(W, 'res', 'mipmap-anydpi-v26', 'ic_launcher.xml'),
+  '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n' +
+  '  <background android:drawable="@drawable/ic_launcher_bg"/>\n  <foreground android:drawable="@drawable/ic_launcher_fg"/>\n  <monochrome android:drawable="@drawable/ic_launcher_mono"/>\n</adaptive-icon>\n');
 /* копия страницы для работы без интернета */
 fs.mkdirSync(path.join(W, 'assets'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'docs', 'index.html'), path.join(W, 'assets', 'index.html'));
