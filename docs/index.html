@@ -2041,7 +2041,7 @@ renderCalendar();
   }
   addEventListener('popstate',()=>close(true));
   document.addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b)open(+b.dataset.run)});
-  $('run-close').addEventListener('click',()=>{if(R.on&&!confirm('Остановить занятие?'))return;close(false)});
+  $('run-close').addEventListener('click',async()=>{if(R.on&&!await askYes('Остановить занятие?','Остановить','Продолжить'))return;close(false)});
   $('run-go').addEventListener('click',()=>{
     if(R.done){go(0);return;}
     if(R.on){R.left=curLeft();R.on=false;lock(false);}
@@ -2052,7 +2052,7 @@ renderCalendar();
   $('run-next-b').addEventListener('click',()=>{if(R.i<R.s.blocks.length-1)go(R.i+1);else finish()});
   $('run-plus').addEventListener('click',()=>{R.left=curLeft()+60000;if(R.on)R.end=Date.now()+R.left;paint()});
   $('run-segs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)});
-  document.addEventListener('keydown',e=>{if(el.hidden)return;if(e.key==='Escape'){e.preventDefault();$('run-close').click()}});
+  document.addEventListener('keydown',e=>{if(el.hidden)return;if(e.key==='Escape'){if(document.querySelector('dialog[open]'))return;e.preventDefault();$('run-close').click()}});
 })();
 
 /* ---------- ученики: статусы элементов, хранятся только в этом браузере ---------- */
@@ -2113,7 +2113,7 @@ renderCalendar();
   form.addEventListener('submit',e=>{e.preventDefault();if(!editing)return;const n=form.elements.name.value.trim();if(!n)return;
     editing.name=n;editing.g=form.elements.g.value;editing.note=form.elements.note.value.trim();save();closeDlg();render();});
   $('ros-cancel').addEventListener('click',closeDlg);
-  $('ros-del').addEventListener('click',()=>{if(!editing)return;if(!confirm(`Удалить ${editing.name} и все отметки? Вернуть можно только из сохранённой копии.`))return;
+  $('ros-del').addEventListener('click',async()=>{if(!editing)return;if(!await askYes(`Удалить ${editing.name} и все отметки? Вернуть можно только из сохранённой копии.`,'Удалить'))return;
     data.athletes=data.athletes.filter(x=>x!==editing);save();closeDlg();render();});
   $('ros-export').addEventListener('click',()=>{
     const name=`ucheniki-${new Date().toISOString().slice(0,10)}.json`,text=JSON.stringify(data,null,1);
@@ -2127,10 +2127,10 @@ renderCalendar();
     const f=e.target.files[0];e.target.value='';if(!f)return;
     try{const d=JSON.parse(await f.text());
       if(!d||!Array.isArray(d.athletes)||d.athletes.some(a=>!a||typeof a.name!=='string'||!GROUPS[a.g]))throw new Error('format');
-      if(!confirm(`В копии ${d.athletes.length} учеников. Заменить ими текущий список (${data.athletes.length})?`))return;
+      if(!await askYes(`В копии ${d.athletes.length} учеников. Заменить ими текущий список (${data.athletes.length})?`,'Заменить'))return;
       data={v:1,athletes:d.athletes.map(a=>({id:String(a.id||uid()),name:a.name.slice(0,60),g:a.g,note:String(a.note||'').slice(0,500),st:a.st&&typeof a.st==='object'?a.st:{},upd:a.upd}))};
       save();render();
-    }catch(err){alert('Не получилось прочитать файл: это не копия списка учеников.')}
+    }catch(err){askYes('Не получилось прочитать файл: это не копия списка учеников.','Понятно',null)}
   });
   render();
 })();
@@ -2204,6 +2204,16 @@ function renderHome(){
   el.innerHTML=hero+cards;
 }
 
+/* окно подтверждения внутри страницы: системные confirm/alert в приложениях не показываются */
+function askYes(text,yes='Да',no='Отмена'){
+  return new Promise(res=>{
+    const d=document.createElement('dialog');d.className='ros-dlg';
+    d.innerHTML='<form method="dialog"><p style="font-size:16px;line-height:1.45;margin:0 0 4px"></p><div class="row" style="justify-content:flex-end">'+(no?'<button class="btn" value="no">'+no+'</button>':'')+'<button class="btn pri" value="yes">'+yes+'</button></div></form>';
+    d.querySelector('p').textContent=text;
+    d.addEventListener('close',()=>{res(d.returnValue==='yes');d.remove()});
+    document.body.appendChild(d);d.showModal();
+  });
+}
 /* ---------- экраны, меню и навигация ---------- */
 const SVGI={
   home:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
