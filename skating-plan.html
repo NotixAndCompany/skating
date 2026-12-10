@@ -3134,8 +3134,9 @@ const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
       const tomb=TOMB.get(),recs=[];
       Object.keys(SYNCSRC).forEach(s=>SYNCSRC[s].list().forEach(r=>recs.push({s,id:String(r.id),u:r.u||1,d:0,j:JSON.stringify(r.j)})));
       Object.keys(tomb).forEach(s=>Object.keys(tomb[s]).forEach(id=>recs.push({s,id,u:tomb[s][id],d:1,j:''})));
-      const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,recs})});
-      const res=await r.json();
+      let res;
+      try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,recs})});res=await r.json()}
+      catch(e){throw new Error('Нет связи с Google ('+(e&&e.message||e)+')')}
       if(!res.ok)throw new Error(res.error==='key'?'Неверный ключ':'Ошибка сервера');
       S.busy=true;let got=0;
       res.recs.forEach(rec=>{
@@ -3148,7 +3149,7 @@ const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
       const c2=cfg();c2.last=Date.now();setCfg(c2);
       S.msg='Готово: получено изменений '+got;
     }catch(e){
-      S.ok=false;S.msg=e instanceof TypeError||/Failed to fetch|NetworkError/.test(String(e))?'Нет связи с Google. Повторим позже.':String(e.message||e);
+      S.ok=false;S.msg=String(e&&e.message||e);console.error('sync',e);
     }finally{S.busy=false;S.running=false;paint()}
   }
   S.sched=()=>{if(S.busy)return;const c=cfg();if(!c.url||!c.key)return;clearTimeout(S.t);S.t=setTimeout(()=>run(false),2500)};
