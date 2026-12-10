@@ -1891,7 +1891,7 @@ function card(i){
     (i.v?`<div class="vchips"><span class="vlabel">Варианты:</span>${i.v.split(';').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:'')+
     (i.f?`<div class="ex-var" style="color:var(--warn)">${esc(i.f)}</div>`:'')+
     (i.inv?`<div class="ex-var">Инвентарь: ${esc(i.inv)}</div>`:'')+
-    (()=>{const k=TRACE.keysFor(i);return k.length?`<div class="trbtns"><span class="vlabel">След:</span>${k.map(x=>`<button type="button" class="trbtn" data-tr="${x}">${esc(TRACE.label(x))}</button>`).join('')}</div>`:''})();
+    (()=>{const k=TRACE.keysFor(i);return k.length?`<div class="trbtns"><span class="vlabel">Схема следа:</span>${k.map(x=>`<button type="button" class="trbtn" data-tr="${x}">${esc(TRACE.label(x))}</button>`).join('')}</div>`:''})();
 }
 function tierOk(i){const t=tiers[i.id]||'';if(!state.tier)return true;if(state.tier==='none')return !t;if(state.tier==='SA')return t==='S'||t==='A';return t===state.tier;}
 function rowHtml(i,sub){
@@ -2353,7 +2353,7 @@ const LADDER=[
     const card=(cls,t,text,list)=>(text||list.length)?`<section class="sp-card ${cls}"><h3>${t}</h3>${text?`<p>${esc(text)}</p>`:''}${list.length?`<div class="sk-ex">${list.map(chip).join('')}</div>`:''}</section>`:'';
     sp.innerHTML=`<div class="sp-meta"><span class="sp-badge" style="--sc:${sk.sec.sc}">${sk.sec.n}</span><span>${sk.sec.cat} · ступень ${sk.st.no}: ${esc(sk.st.n)}</span></div>
       ${(inf.g||sk.d)?`<section class="sp-card"><h3>Как выполнять</h3><p>${esc(inf.g||sk.d)}</p></section>`:''}
-      ${sk.tr?`<div class="trbtns sp-tr"><span class="vlabel">След:</span><button type="button" class="trbtn" data-tr="${sk.tr}">${esc(TRACE.label(sk.tr))}</button></div>`:''}
+      ${sk.tr?`<div class="trbtns sp-tr"><span class="vlabel">Схема следа:</span><button type="button" class="trbtn" data-tr="${sk.tr}">${esc(TRACE.label(sk.tr))}</button></div>`:''}
       ${card('easy','Подводящее',inf.e,easy)}
       ${card('hard','Усложнение',inf.h,hard)}
       ${mid.length?`<section class="sp-card mid"><h3>В самый раз</h3><div class="sk-ex">${mid.map(chip).join('')}</div></section>`:''}
