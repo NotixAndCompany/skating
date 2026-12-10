@@ -1155,11 +1155,26 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
 .sp-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sp-nav .btn{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<style>
+/* ---------- профили занятий: бейдж, пул упражнений ---------- */
+.prof{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent)}
+.hrow-t .prof{margin-top:6px;justify-self:start}
+details.pool{background:var(--bg);border-radius:12px;padding:0 12px;margin-top:6px}
+details.pool summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+details.pool[open]{padding-bottom:12px}
+.pool-t,.pool-n{font-size:14px;line-height:1.5;margin:4px 0;color:var(--ink)}
+.pool-n{color:var(--muted)}
+details.pool h5{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.run-pool{display:grid;gap:6px;justify-items:start;font-size:14px;margin-top:4px;max-width:34em}
+.run-pool p{margin:0;color:#c4d3e6;line-height:1.45}
+.run-pool .sk-ex span{background:rgba(255,255,255,.08);border-color:transparent;color:#e6edf5}
+</style>
 <div class="run" id="run" hidden role="dialog" aria-modal="true" aria-labelledby="run-title">
   <div class="run-top"><span class="run-title" id="run-title"></span><button type="button" class="run-x" id="run-close">Закрыть</button></div>
   <div class="run-main">
     <div class="run-step" id="run-step"></div>
     <div class="run-text" id="run-text"></div>
+    <div class="run-pool" id="run-pool" hidden></div>
     <div class="run-dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="run-ring" cx="60" cy="60" r="54" pathLength="100"/></svg><div class="run-clock" id="run-clock" aria-live="off"></div></div>
     <div class="run-segs" id="run-segs"></div>
     <div class="run-meta"><span id="run-left"></span><span id="run-end"></span></div>
@@ -1176,8 +1191,44 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
 <script>
 /* ---------- занятия, которые можно провести с таймером ---------- */
 const SESS=[];
-const reg=(name,blocks)=>{SESS.push({name,blocks});return SESS.length-1};
-const runBtn=(name,blocks,label='▶ Провести занятие',cls='')=>`<button type="button" class="runbtn${cls?' '+cls:''}" data-run="${reg(name,blocks)}">${label}</button>`;
+const reg=(name,blocks,prof)=>{SESS.push({name,blocks,prof});return SESS.length-1};
+const runBtn=(name,blocks,label='▶ Провести занятие',cls='',prof='')=>`<button type="button" class="runbtn${cls?' '+cls:''}" data-run="${reg(name,blocks,prof)}">${label}</button>`;
+/* ---------- профили занятий и пулы упражнений ----------
+   Профиль задаёт характер дня: какой должна быть раскатка, распрыжка и подводящие. Пул — упражнения базы (по id), которые для этого подходят.
+   Это заготовка: пулы тренер поправит под себя (id берутся из базы упражнений). Профиль определяется по меткам занятия (profOf). */
+const PROFILES={
+  prog:{n:'Прокатный день',c:'var(--red)',
+    tempo:'Раскатка быстрая, в темпе, из лёгких упражнений. Силы нужны на программу.',
+    skip:'Сложные и медленные упражнения, долгая распрыжка, большие каскады.',
+    pool:{warm:['bystrye-perebezhki','perebezhka-po-zmeyke','perebezhka-po-vosmerke','troyki-vpered-po-bolshomu-krugu','mouhoki'],rasp:['cako','pereskoki','podprygivaniya','tury'],lead:[]}},
+  jump:{n:'Прыжковый день',c:'var(--warn)',
+    tempo:'Распрыжка нарастает от лёгких прыжков к рабочим. Каскады — в основной части, не в распрыжке.',
+    skip:'Лишний объём до рабочих прыжков: ноги должны остаться свежими.',
+    pool:{warm:['perebezhka-vpered','perebezhka-nazad','troyki-vpered-po-bolshomu-krugu','mouhoki'],rasp:['tvizly-na-pryzhki','pyanyy-shag-pereskok-zubchiki','obratnyy-vint-rittberger','bystrye-malenkie-troyki','zmeyka-s-pryzhkami'],lead:[]}},
+  tech:{n:'Техника и вращения',c:'var(--accent)',
+    tempo:'Раскатка спокойнее: внимание на ребро, чистоту и повороты. Темп набираем к середине.',
+    skip:'Быстрые прыжковые заходы и тяжёлые каскады.',
+    pool:{warm:['dugi','zmeyka-na-odnoy-noge','krossroll','skrestnyy-shag','konkobezhnye-tolchki'],rasp:['cako','podprygivaniya'],lead:[]}},
+  rec:{n:'Лёгкий день',c:'var(--ok)',
+    tempo:'Спокойное катание и растяжка. Прыжки и скорость не нагружаем.',
+    skip:'Прыжки, каскады, интервалы.',
+    pool:{warm:['dugi','perebezhka-vpered','skrestnyy-shag'],rasp:['podprygivaniya'],lead:[]}},
+  amat:{n:'Любители',c:'var(--ok)',
+    tempo:'Короткая раскатка, основное время — прыжки пары. Упражнения простые и понятные всей группе.',
+    skip:'Долгая раскатка, сложные повороты. Станции на льду не используем.',
+    pool:{warm:['perebezhka-vpered','perebezhka-nazad','troyki-vpered-po-bolshomu-krugu','mouhoki'],rasp:['cako','tury'],lead:[]}}
+};
+const profOf=c=>c.includes('sp')||c.includes('fs')||c.includes('model')?'prog':c.includes('jump')||c.includes('jumpm')?'jump':c.includes('rec')?'rec':'tech';
+const KINDS={warm:'Раскатка',rasp:'Распрыжка',lead:'Подводящие'};
+const kindOf=t=>{const x=String(t).replace(/<[^>]+>/g,'').trim().toLowerCase();return x.startsWith('раскатка')?'warm':x.startsWith('распрыжка')?'rasp':x.startsWith('подводящ')?'lead':''};
+const poolNames=ids=>ids.map(id=>EX.find(e=>e.id===id)).filter(Boolean).map(e=>e.n);
+const profBadge=p=>PROFILES[p]?`<span class="prof" style="--pc:${PROFILES[p].c}">${PROFILES[p].n}</span>`:'';
+const poolBody=p=>{const P=PROFILES[p];if(!P)return'';
+  const rows=Object.keys(KINDS).map(k=>{const n=poolNames(P.pool[k]);return n.length?`<h5>${KINDS[k]}</h5><div class="sk-ex">${n.map(x=>`<span>${x.replace(/</g,'&lt;')}</span>`).join('')}</div>`:''}).join('');
+  return `<p class="pool-t">${P.tempo}</p>${rows}<p class="pool-n"><b>Не брать:</b> ${P.skip}</p>`};
+/* тело пула строится при раскрытии: база упражнений объявлена ниже по коду */
+const poolHtml=p=>PROFILES[p]?`<details class="pool" data-p="${p}"><summary>Пул упражнений</summary><div class="pool-b"></div></details>`:'';
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pool')&&d.open&&!d.dataset.f){d.querySelector('.pool-b').innerHTML=poolBody(d.dataset.p);d.dataset.f=1}},true);
 
 /* ---------- недельные планы ---------- */
 const LOAD={hi:'var(--red)',mid:'var(--accent)',lo:'var(--ok)'};
@@ -1360,7 +1411,7 @@ function renderDays(el,days){
   el.innerHTML=days.map(day=>`<div class="day" data-d="${day.d}"><div class="dayname"><span>${day.d}</span>${day.p?`<span class="prog ${day.p==='ПП'?'fs':''}">${day.p}</span>`:''}</div>${day.s.map(s=>{
     if(s.off)return `<div class="session off"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div></div>`;
     if(s.comp)return `<article class="session comp"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div>${s.f?`<p class="s-foot">${s.f}</p>`:''}</article>`;
-    return `<article class="session" style="--load:${LOAD[s.load]}"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div><div class="chips">${s.c.map(chip).join('')}</div><ul class="blocks">${s.b.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul>${s.f?`<p class="s-foot">${s.f}</p>`:''}${runBtn(`${day.d}${s.t?' · '+s.t:''} · ${s.name}`,s.b)}</article>`;
+    return `<article class="session" style="--load:${LOAD[s.load]}"><div class="s-head"><span class="s-title">${s.name}</span><span class="s-time">${s.t}</span></div><div class="chips">${profBadge(profOf(s.c))}${s.c.map(chip).join('')}</div><ul class="blocks">${s.b.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul>${poolHtml(profOf(s.c))}${s.f?`<p class="s-foot">${s.f}</p>`:''}${runBtn(`${day.d}${s.t?' · '+s.t:''} · ${s.name}`,s.b,'▶ Провести занятие','',profOf(s.c))}</article>`;
   }).join('')}</div>`).join('');
   selectDay(el,daySel[el.id]);
 }
@@ -2393,7 +2444,7 @@ function renderCalendar(){
     const isToday=thu===today?'Чт — сегодня':sun===today?'Вс — сегодня':'';
     const blocks=lessonBlocks(p).map(([mm,x])=>`<li><span class="m">${mm}′</span><span>${x}</span></li>`).join('');
     const lv=p.ctrl?'':`<div class="cal-levels"><div><b>Бронза</b>${p.lv.B}</div><div><b>Серебро</b>${p.lv.S}</div><div><b>Золото</b>${p.lv.G}</div></div>`;
-    html+=`<article class="cal-week${past?' past':''}${now?' now':''}" style="--pc:${p.pc}"><div class="cal-head"><span class="cal-dates">Чт ${fmt(thu)} · Вс ${fmt(sun)}</span><span class="cal-pair">${p.name}</span>${isToday?`<span class="cal-badge today">${isToday}</span>`:''}${note?`<span class="cal-badge${/Праздник/.test(note)?' warn':''}">${note}</span>`:''}</div>${lv}<details${now?' open':''}><summary>План занятия (одинаковый в Чт и Вс)</summary><ul class="blocks" style="margin-top:8px">${blocks}</ul><div style="margin-top:10px">${runBtn(`${p.name} · Чт ${fmt(thu)} · Вс ${fmt(sun)}`,lessonBlocks(p))}</div></details></article>`;
+    html+=`<article class="cal-week${past?' past':''}${now?' now':''}" style="--pc:${p.pc}"><div class="cal-head"><span class="cal-dates">Чт ${fmt(thu)} · Вс ${fmt(sun)}</span><span class="cal-pair">${p.name}</span>${isToday?`<span class="cal-badge today">${isToday}</span>`:''}${note?`<span class="cal-badge${/Праздник/.test(note)?' warn':''}">${note}</span>`:''}</div>${lv}<details${now?' open':''}><summary>План занятия (одинаковый в Чт и Вс)</summary><ul class="blocks" style="margin-top:8px">${blocks}</ul><div style="margin-top:10px">${runBtn(`${p.name} · Чт ${fmt(thu)} · Вс ${fmt(sun)}`,lessonBlocks(p),'▶ Провести занятие','','amat')}</div></details>${poolHtml('amat')}</article>`;
   });
   html+='</div>';
   document.getElementById('cal-list').innerHTML=html;
@@ -2445,6 +2496,10 @@ renderCalendar();
     el.classList.toggle('paused',!R.on&&!R.done);el.classList.toggle('finished',R.done);
     $('run-step').textContent=R.done?'Занятие окончено':`Блок ${R.i+1} из ${n} · ${b[R.i][0]} мин`;
     $('run-text').innerHTML=R.done?'Все блоки пройдены.':b[R.i][1];
+    {const P=PROFILES[R.s.prof],pe=$('run-pool'),k=R.done?'':kindOf(b[R.i][1]);
+      if(!P||R.done){pe.hidden=true}
+      else{const n=k?poolNames(P.pool[k]):[];
+        pe.innerHTML=`<span class="prof" style="--pc:${P.c}">${P.n}</span><p>${k?P.tempo:''}</p>${n.length?`<div class="sk-ex">${n.map(x=>`<span>${x}</span>`).join('')}</div>`:''}${k?`<p class="pool-n"><b>Не брать:</b> ${P.skip}</p>`:''}`;pe.hidden=false}}
     $('run-clock').textContent=R.done?'Готово':mmss(left);
     $('run-ring').style.strokeDashoffset=R.done?0:100*Math.max(0,Math.min(1,left/blockMs(R.i)));
     const rest=R.done?0:left+b.slice(R.i+1).reduce((a,x)=>a+x[0]*60000,0);
@@ -2653,7 +2708,7 @@ function renderHome(still){
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const today=iso(n),selIso=iso(selDate);
   const sum=b=>b.reduce((a,x)=>a+x[0],0);
-  const sessRow=(name,sub,label,blocks)=>`<div class="hrow"><div class="hrow-top"><div class="hrow-t"><b>${name}</b><span>${sub}</span></div>${runBtn(label,blocks,'▶ Начать','big')}</div><details><summary>Что в занятии</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul></details></div>`;
+  const sessRow=(name,sub,label,blocks,prof='')=>`<div class="hrow"><div class="hrow-top"><div class="hrow-t"><b>${name}</b><span>${sub}</span>${profBadge(prof)}</div>${runBtn(label,blocks,'▶ Начать','big',prof)}</div><details><summary>Что в занятии</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul></details>${poolHtml(prof)}</div>`;
   let amToday=false;
   function proCard(g,title,color){
     const wk=weekState[g],plan=PLANS[g][wk],day=plan.days.find(d=>d.d===dn);
@@ -2661,7 +2716,7 @@ function renderHome(still){
     (day?day.s:[]).forEach(s=>{
       if(s.off)rows+=`<div class="hrow off">${s.t?s.t+' · ':''}${s.name}</div>`;
       else if(s.comp)rows+=`<div class="hrow comp"><b>Старт: ${s.name}</b>${s.f?`<span>${s.f}</span>`:''}</div>`;
-      else rows+=sessRow(`${s.t?s.t+' · ':''}${s.name}`,`${sum(s.b)} мин · ${s.b.length} блоков${s.f?' · '+s.f:''}`,`${title} · ${dn} · ${s.t} · ${s.name}`,s.b);
+      else rows+=sessRow(`${s.t?s.t+' · ':''}${s.name}`,`${sum(s.b)} мин · ${s.b.length} блоков${s.f?' · '+s.f:''}`,`${title} · ${dn} · ${s.t} · ${s.name}`,s.b,profOf(s.c));
     });
     if(!rows)rows='<div class="hrow off">Занятий нет</div>';
     return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:${color}">${ico('star')}</span><h2>${title}</h2></div>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div>${rows}</article>`;
@@ -2676,8 +2731,8 @@ function renderHome(still){
     const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;amToday=!!exact;
     const x=dd(date);
     const when=isToday?'Сегодня':`${wd}, ${x.d} ${MONTHS_G[x.m-1]}`;
-    let rows=sessRow(`Лёд · 60 мин`,`${p.name}`,`Любители · ${p.name} · ${wd} ${fmt(date)}`,lessonBlocks(p));
-    if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow(`${o.name}`,`${sum(o.b)} мин до льда`,`Любители · ${o.name}`,o.b)+rows;}
+    let rows=sessRow(`Лёд · 60 мин`,`${p.name}`,`Любители · ${p.name} · ${wd} ${fmt(date)}`,lessonBlocks(p),'amat');
+    if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow(`${o.name}`,`${sum(o.b)} мин до льда`,`Любители · ${o.name}`,o.b,'amat')+rows;}
     return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div><span class="hcard-sub">${exact?(isToday?'Занятие сегодня':'Занятие '+when):'Ближайшее занятие: '+when}</span></div>${isToday?'':''}${rows}${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
   }
   const cards=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
