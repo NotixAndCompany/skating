@@ -307,14 +307,14 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 }
 </style>
 
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <button type="button" class="tb-back" id="back" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="tb-t"><h1 id="sec-title">Сегодня</h1><p id="sec-sub"></p></div>
+  </div>
+</header>
 <div class="wrap">
 <nav class="dock" id="dock" aria-label="Разделы"></nav>
-<header class="appbar">
-  <h1 id="sec-title">Сегодня</h1>
-  <p id="sec-sub"></p>
-</header>
-
-<nav class="tabs" id="subnav" role="tablist" aria-label="Вкладки раздела" hidden></nav>
 
 <!-- ============ СЕГОДНЯ ============ -->
 <section class="panel" id="home" role="tabpanel">
@@ -324,6 +324,9 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
     <p>Три группы: КМС и МС, 1–2 спортивный разряд, любители. Соревновательный период со стартами раз в 2–3 недели, КП и ПП чередуются по дням. В основе — требования ISU и БСК 2026/27, учебник под редакцией А. Н. Мишина и исследования по нагрузке.</p>
   </details>
 </section>
+<section class="panel" id="plansmenu" role="tabpanel" hidden></section>
+<section class="panel" id="skillsmenu" role="tabpanel" hidden></section>
+<section class="panel" id="refmenu" role="tabpanel" hidden></section>
 
 <!-- ============ КМС / МС ============ -->
 <section class="panel" id="senior" role="tabpanel">
@@ -857,80 +860,118 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 </div>
 
 <style>
-/* ---------- оформление «приложение»: меньше шума, больше воздуха ---------- */
-:root{--f-display:var(--f-body);--f-mono:var(--f-body);--surface:#172029;--line:#26333d}
-body{font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+/* ---------- оформление «приложение»: оболочка, экраны, меню ---------- */
+:root{--f-display:var(--f-body);--f-mono:var(--f-body);--surface:#172029;--line:#26333d;--navh:56px;--dockh:64px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(var(--navh) + var(--sat) + 10px);-webkit-text-size-adjust:100%}
+body{font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;font-variant-numeric:tabular-nums}
+button,summary,[role=button]{touch-action:manipulation}
 h1,h2,h3{letter-spacing:0;font-weight:700}
 h2{font-size:20px}
 h3{font-size:15px}
-.legend,.codes,.rinkline,.lede{display:none}
+.legend,.codes,.rinkline,.lede,header:not(.topbar){display:none}
 .box,.session,.stp,.step,.mx-wrap,.tbl-wrap{border-color:transparent}
-.box,.session,.stp,.step{border-radius:16px}
+.box,.session,.stp,.step{border-radius:18px}
 .session{border-top-color:var(--load)}
 .session.off{border-top-color:var(--line);border-color:var(--line)}
 .box{padding:16px 18px}
-.wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 
-/* шапка раздела */
-.appbar{margin:2px 0 14px}
-.appbar h1{font-size:28px;line-height:1.15}
-.appbar p{color:var(--muted);margin-top:4px;font-size:15px}
+/* верхняя панель */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:30;padding-top:var(--sat);background:rgba(13,19,24,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tb-in{width:100%;box-sizing:border-box;height:var(--navh);max-width:760px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:0 12px}
+.tb-back{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;margin-left:-8px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent)}
+.tb-back[hidden]{display:none}
+.tb-back:active{background:var(--accent-soft)}
+.tb-back:focus-visible{outline:2px solid var(--accent)}
+.tb-back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tb-t{min-width:0;display:grid}
+.tb-t h1{font-size:21px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-t p{font-size:13px;color:var(--muted);line-height:1.25;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-t p:empty{display:none}
 
-/* нижняя панель разделов; на компьютере — полоса сверху */
-.dock{display:flex;gap:6px;background:var(--surface);z-index:20}
-.dock button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font:600 14px var(--f-body);border-radius:12px;min-width:0}
-.dock button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.dock button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
-.dock button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-@media (min-width:641px){
-  .dock{position:sticky;top:env(safe-area-inset-top,0px);margin:0 0 20px;padding:6px;border-radius:18px}
-  .dock button{padding:10px 18px}
-  nav.tabs{position:static}
+.wrap{max-width:760px;margin:0 auto;padding:calc(var(--navh) + var(--sat) + 14px) 16px calc(var(--dockh) + var(--sab) + 28px)}
+
+/* нижняя панель разделов; на компьютере — полоса слева */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;padding:6px 8px calc(6px + var(--sab));background:rgba(23,32,41,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.dock button{all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 2px;color:var(--muted);font:600 11.5px var(--f-body)}
+.dock .pill{display:grid;place-items:center;width:58px;height:30px;border-radius:15px;transition:background .15s,color .15s}
+.dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dock button[aria-current="page"]{color:var(--ink)}
+.dock button[aria-current="page"] .pill{background:var(--accent-soft);color:var(--accent)}
+.dock button:focus-visible .pill{outline:2px solid var(--accent)}
+@media (min-width:900px){
+  body{padding-left:96px}
+  .topbar{left:96px}
+  .dock{inset:0 auto 0 0;width:96px;flex-direction:column;justify-content:flex-start;gap:8px;padding:calc(18px + var(--sat)) 8px 16px;border-top:0;border-right:1px solid var(--line)}
+  .dock button{flex:none;padding:6px 2px}
 }
-@media (max-width:640px){
-  .dock{position:fixed;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-radius:0;gap:2px}
-  .dock button{flex:1;flex-direction:column;gap:3px;padding:7px 2px 6px;font-size:11.5px}
-  .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .appbar h1{font-size:24px}
-}
 
-/* вкладки внутри раздела */
-nav.tabs{border-bottom:0;margin-bottom:16px;padding-block:6px;gap:8px}
-.tab{padding:9px 16px;font-size:14px;background:transparent}
-.tab[aria-selected="true"]{background:var(--accent);color:#0d1318;border-color:var(--accent)}
+/* экраны */
+@media (prefers-reduced-motion:no-preference){.panel:not([hidden]){animation:scr .2s ease-out}}
+@keyframes scr{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* пояснения свёрнуты на любом экране */
+/* списки-меню */
+.mlist{background:var(--surface);border-radius:20px;overflow:hidden}
+.mlist+.mlist{margin-top:16px}
+.mrow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:72px;cursor:pointer}
+.mrow+.mrow{border-top:1px solid var(--line)}
+.mrow:active{background:rgba(255,255,255,.05)}
+.mrow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
+.mi svg,.mrow .go{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mt{flex:1;min-width:0;display:grid;gap:2px}
+.mt b{font-size:16.5px;font-weight:600}
+.mt small{color:var(--muted);font-size:14px;line-height:1.35}
+.mrow .go{color:var(--muted);flex:none;width:20px;height:20px}
+.mhead{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:22px 4px 8px}
+.mhead:first-child{margin-top:0}
+
+/* пояснения свёрнуты */
 .intro{grid-template-columns:1fr;gap:10px}
 .fold-h{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0!important;min-height:28px}
 .fold-h .chev{display:inline-block;transition:transform .2s;color:var(--muted)}
 .box:not(.fold) .fold-h{margin-bottom:10px!important}
 .box:not(.fold) .fold-h .chev{transform:rotate(180deg)}
 .box.fold > :not(.fold-h){display:none}
-.box.fold{padding-block:12px}
+.box.fold{padding-block:14px}
+
+/* крупные элементы управления */
+.seg button{min-height:44px}
+.daypick button{min-height:56px}
+.daypick button.all{min-height:44px;display:grid;place-items:center;font-size:13.5px}
+.daynav button{min-height:48px}
+.runbtn{min-height:44px}
+.btn{min-height:44px}
+.tab{min-height:40px}
+@media (max-width:640px){
+  .wrap{padding-inline:14px}
+  .tb-t h1{font-size:20px}
+  .daypick{top:calc(var(--sat) + var(--navh))}
+}
+@media (min-width:641px){.dock button{font-size:12px}}
 
 /* «Сегодня» */
-.home{display:grid;gap:16px;max-width:760px}
-.hcard{background:var(--surface);border-radius:20px;padding:18px;display:grid;gap:14px;border-left:5px solid var(--gc)}
+.home{display:grid;gap:14px}
+.hcard{background:var(--surface);border-radius:22px;padding:18px;display:grid;gap:14px;border-left:5px solid var(--gc)}
 .hcard-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
-.hcard-h h2{font-size:19px}
+.hcard-h h2{font-size:20px}
 .hcard-sub{color:var(--muted);font-size:14px}
 .hcard-wk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.linkbtn{all:unset;cursor:pointer;color:var(--accent);font:600 14px var(--f-body);padding:2px 0}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font:600 14px var(--f-body);padding:10px 0}
 .linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-.hrow{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--bg)}
+.hrow{display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--bg)}
 .hrow-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .hrow-t{min-width:0}
 .hrow-t b{display:block;font-size:16px;line-height:1.3}
 .hrow-t span{font-size:13.5px;color:var(--muted)}
 .hrow.off,.hrow.comp{font-size:15px;color:var(--muted)}
 .hrow.comp{background:var(--red-soft);color:var(--ink)}
-.runbtn.big{padding:12px 20px;font-size:15px;background:var(--accent);color:#0d1318;border-color:var(--accent);white-space:nowrap;flex:none}
-.hrow details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;list-style:none}
+.runbtn.big{padding:12px 22px;font-size:15px;min-height:48px;background:var(--accent);color:#0d1318;border-color:var(--accent);white-space:nowrap;flex:none}
+.hrow details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;list-style:none;padding:4px 0}
 .hrow details summary::-webkit-details-marker{display:none}
 .hrow details[open] summary{margin-bottom:8px}
-.home-about{color:var(--muted);font-size:14px}
-.home-about summary{cursor:pointer;font-weight:600}
-.home-about p{margin-top:8px;max-width:68ch}
+.home-about{color:var(--muted);font-size:14px;margin-top:16px}
+.home-about summary{cursor:pointer;font-weight:600;padding:8px 0}
+.home-about p{margin-top:4px;max-width:68ch}
 @media (max-width:420px){
   .hrow-top{flex-direction:column;align-items:stretch}
   .runbtn.big{width:100%;padding:14px}
@@ -2090,59 +2131,108 @@ function renderHome(){
   el.innerHTML=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
 }
 
-/* ---------- разделы и вкладки ---------- */
-const ICONS={
+/* ---------- экраны, меню и навигация ---------- */
+const SVGI={
   home:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   plans:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   skills:'<path d="M3 20h6v-6h6V8h6"/>',
   roster:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 3-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6.2 4.1 1.8 4.5 4.3"/>',
-  ref:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M8 17h10"/>'
+  ref:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M8 17h10"/>',
+  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2"/>',
+  grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  trace:'<path d="M4 17c4-1 4-9 8-9s4 8 8 9"/><circle cx="4" cy="17" r="1.2"/><circle cx="20" cy="17" r="1.2"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  go:'<path d="M9 5l7 7-7 7"/>'
 };
-const SECTIONS=[
-  {k:'home',n:'Сегодня',panels:[['home','Сегодня']]},
-  {k:'plans',n:'Планы',sub:'Недельные планы групп и календарь любителей',panels:[['senior','КМС · МС'],['junior','1–2 разряд'],['amateur','Любители'],['calendar','Календарь']]},
-  {k:'skills',n:'Навыки',sub:'Лестница элементов и база упражнений',panels:[['skills','Лестница'],['base','Упражнения']]},
-  {k:'roster',n:'Ученики',sub:'Кто какие элементы освоил',panels:[['roster','Ученики']]},
-  {k:'ref',n:'Справка',sub:'Требования 2026/27 и методика',panels:[['reqs','Требования'],['norms','Методика']]}
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
+const TABS=[
+  {k:'home',n:'Сегодня',root:'home'},
+  {k:'plans',n:'Планы',root:'plansmenu'},
+  {k:'skills',n:'Навыки',root:'skillsmenu'},
+  {k:'roster',n:'Ученики',root:'roster'},
+  {k:'ref',n:'Справка',root:'refmenu'}
 ];
-const lastPanel={};
-const dockEl=document.getElementById('dock'),subEl=document.getElementById('subnav');
-dockEl.innerHTML=SECTIONS.map(s=>`<button type="button" data-sec="${s.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.k]}</svg><span>${s.n}</span></button>`).join('');
-const setNavH=()=>document.documentElement.style.setProperty('--navh',(subEl.hidden?0:subEl.offsetHeight)+'px');
-addEventListener('resize',setNavH);
+const SCREENS={
+  home:{tab:'home',title:'Сегодня'},
+  plansmenu:{tab:'plans',title:'Планы'},
+  senior:{tab:'plans',title:'КМС · МС',parent:'plansmenu'},
+  junior:{tab:'plans',title:'1–2 разряд',parent:'plansmenu'},
+  amateur:{tab:'plans',title:'Любители',parent:'plansmenu'},
+  calendar:{tab:'plans',title:'Календарь любителей',parent:'plansmenu'},
+  skillsmenu:{tab:'skills',title:'Навыки'},
+  skills:{tab:'skills',title:'Лестница навыков',parent:'skillsmenu'},
+  base:{tab:'skills',title:'База упражнений',parent:'skillsmenu'},
+  roster:{tab:'roster',title:'Ученики',sub:'Кто какие элементы освоил'},
+  refmenu:{tab:'ref',title:'Справка'},
+  reqs:{tab:'ref',title:'Требования 26/27',parent:'refmenu'},
+  norms:{tab:'ref',title:'Нормы и методика',parent:'refmenu'}
+};
+const row=(id,t,sub,color,ic,view)=>`<button type="button" class="mrow" data-go-panel="${id}"${view?` data-view="${view}"`:''} style="--c:${color}"><span class="mi">${ico(ic)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true">${SVGI.go}</svg></button>`;
+const MENUS={
+  plansmenu:()=>`<div class="mlist">${
+    row('senior','КМС · МС',`8 человек · ${WEEKN[weekState.senior].toLowerCase()}`,'var(--accent)','star')+
+    row('junior','1–2 разряд',`8 человек · ${WEEKN[weekState.junior].toLowerCase()}`,'var(--warn)','star')+
+    row('amateur','Любители','Чт и Вс · одинаковые задания','var(--ok)','star')
+  }</div><div class="mhead">Расписание</div><div class="mlist">${
+    row('calendar','Календарь любителей','Пары прыжков по неделям на 3 месяца','var(--ok)','cal')
+  }</div>`,
+  skillsmenu:()=>`<div class="mlist">${
+    row('skills','Лестница навыков','6 разделов от новичка до КМС и МС','var(--accent)','skills')+
+    row('base','База упражнений','Поиск, оценки и группы упражнений','var(--warn)','grid')+
+    row('base','Схемы следа','Повороты и прыжки на льду','var(--ok)','trace','tr')
+  }</div>`,
+  refmenu:()=>`<div class="mlist">${
+    row('reqs','Требования 26/27','ISU, БСК, техтребования для любителей','var(--accent)','check')+
+    row('norms','Нормы и методика','Нагрузка, совместимость занятий, 10 попыток','var(--warn)','chart')
+  }</div>`
+};
+let curScreen='home';
+const dockEl=document.getElementById('dock'),backEl=document.getElementById('back');
+dockEl.innerHTML=TABS.map(t=>`<button type="button" data-tab="${t.k}"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[t.k]}</svg></span><span>${t.n}</span></button>`).join('');
 function show(id){
-  let sec=SECTIONS.find(s=>s.panels.some(p=>p[0]===id));
-  if(!sec){sec=SECTIONS[0];id='home'}
-  lastPanel[sec.k]=id;
-  dockEl.querySelectorAll('button').forEach(b=>{if(b.dataset.sec===sec.k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  document.getElementById('sec-title').textContent=sec.n;
+  const sc=SCREENS[id]||(id='home',SCREENS.home);
+  curScreen=id;
+  dockEl.querySelectorAll('button').forEach(b=>{if(b.dataset.tab===sc.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.getElementById('sec-title').textContent=sc.title;
   const n=new Date();
-  document.getElementById('sec-sub').textContent=sec.k==='home'?`${WD_FULL[n.getDay()][0].toUpperCase()+WD_FULL[n.getDay()].slice(1)}, ${n.getDate()} ${MONTHS_G[n.getMonth()]}`:sec.sub;
-  subEl.hidden=sec.panels.length<2;
-  subEl.innerHTML=sec.panels.map(([pid,name])=>`<button class="tab" role="tab" data-tab="${pid}" aria-selected="${pid===id}">${name}</button>`).join('');
+  document.getElementById('sec-sub').textContent=id==='home'?`${WD_FULL[n.getDay()][0].toUpperCase()+WD_FULL[n.getDay()].slice(1)}, ${n.getDate()} ${MONTHS_G[n.getMonth()]}`:(sc.sub||'');
+  backEl.hidden=!sc.parent;
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
-  const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=sec.k!=='ref';
   if(id==='home')renderHome();
-  setNavH();
+  if(MENUS[id])document.getElementById(id).innerHTML=MENUS[id]();
+  const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=!['refmenu','reqs','norms'].includes(id);
+}
+function go(id,replace){
+  if(!SCREENS[id])id='home';
+  const st=history.state||{n:0};
+  try{
+    if(replace)history.replaceState({id,n:0},'','#'+id);
+    else history.pushState({id,n:(st.n||0)+1},'','#'+id);
+  }catch(e){}
+  show(id);window.scrollTo(0,0);
 }
 dockEl.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  const id=lastPanel[b.dataset.sec]||SECTIONS.find(s=>s.k===b.dataset.sec).panels[0][0];
-  show(id);window.scrollTo(0,0);
-  try{history.replaceState(null,'','#'+id)}catch(err){}
+  const t=TABS.find(x=>x.k===b.dataset.tab);
+  if(curScreen===t.root){window.scrollTo({top:0,behavior:'smooth'});return}
+  go(t.root,true);
 });
-subEl.addEventListener('click',e=>{
-  const t=e.target.closest('.tab');if(!t)return;
-  show(t.dataset.tab);
-  const cur=subEl.querySelector('[aria-selected="true"]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'});
-  try{history.replaceState(null,'','#'+t.dataset.tab)}catch(err){}
+backEl.addEventListener('click',()=>{
+  const st=history.state;
+  if(st&&st.n>0)history.back();else go(SCREENS[curScreen].parent||'home',true);
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-go-panel]');if(!b)return;
-  show(b.dataset.goPanel);window.scrollTo(0,0);
-  try{history.replaceState(null,'','#'+b.dataset.goPanel)}catch(err){}
+  go(b.dataset.goPanel);
+  if(b.dataset.view){const v=document.querySelector(`.viewseg [data-view="${b.dataset.view}"]`);v&&v.click()}
 });
-show(location.hash.slice(1)||'home');
+addEventListener('popstate',e=>{
+  const id=(e.state&&e.state.id)||location.hash.slice(1)||'home';
+  show(SCREENS[id]?id:'home');window.scrollTo(0,0);
+});
+{const first=location.hash.slice(1);show(SCREENS[first]?first:'home');try{history.replaceState({id:curScreen,n:0},'','#'+curScreen)}catch(e){}}
 
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
