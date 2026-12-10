@@ -2856,7 +2856,8 @@ renderCalendar();
   /* список учеников: карточка с полосой прогресса */
   function render(){
     renderGroups();
-    const list=data.athletes.filter(a=>a.g===group).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+    const mastered=a=>SETS[a.g].reduce((n,[,e])=>n+e.filter(x=>stOf(a,x)>=3).length,0); // «освоил» и «стабильно»
+    const list=data.athletes.filter(a=>a.g===group).sort((a,b)=>mastered(b)-mastered(a)||a.name.localeCompare(b.name,'ru')); // больше освоено — выше
     if(!list.length){$('ros-list').innerHTML=`<div class="ros-empty">В группе «${GROUPS[group]}» пока никого.<br>Введите имя выше и нажмите «Добавить».</div>`;}
     else{
       const els=SETS[group].flatMap(([,e])=>e),N=els.length;
