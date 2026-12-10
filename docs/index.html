@@ -320,14 +320,29 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 <!-- ============ СЕГОДНЯ ============ -->
 <section class="panel" id="home" role="tabpanel">
   <div class="home" id="home-body"></div>
-  <details class="home-about">
-    <summary>О странице</summary>
-    <p>Три группы: КМС и МС, 1–2 спортивный разряд, любители. Соревновательный период со стартами раз в 2–3 недели, КП и ПП чередуются по дням. В основе — требования ISU и БСК 2026/27, учебник под редакцией А. Н. Мишина и исследования по нагрузке.</p>
-  </details>
 </section>
 <section class="panel" id="plansmenu" role="tabpanel" hidden></section>
 <section class="panel" id="skillsmenu" role="tabpanel" hidden></section>
 <section class="panel" id="refmenu" role="tabpanel" hidden></section>
+<section class="panel info" id="info-roster" role="tabpanel" hidden>
+  <div class="info-grp">
+    <div class="box">
+      <h3>Кто что освоил</h3>
+      <ul class="tight">
+        <li>Выберите группу, добавьте учеников, нажмите на ученика — откроется список его элементов. Нажатие на элемент меняет статус по кругу: <b>учит → получается → освоил → стабильно → не начинали</b>.</li>
+        <li>«Стабильно» — элемент получается по правилу 10 попыток (8 из 10 и больше), его можно ставить в программу.</li>
+        <li>Кнопка «Изменить» в карточке ученика — переименовать, перевести в другую группу, записать заметку или удалить.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Где хранятся данные</h3>
+      <ul class="tight">
+        <li>Только на этом телефоне или компьютере. В интернет и в репозиторий ничего не уходит.</li>
+        <li>Чтобы не потерять список при смене телефона или очистке данных, иногда сохраняйте копию файлом («Сохранить копию» внизу списка). На другом устройстве её можно загрузить кнопкой «Загрузить копию».</li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 <!-- ============ СПРАВКА: как устроены планы ============ -->
 <section class="panel info" id="info-plans" role="tabpanel" hidden>
@@ -616,35 +631,15 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 
 <!-- ============ УЧЕНИКИ ============ -->
 <section class="panel" id="roster" role="tabpanel" hidden>
-  <div class="intro">
-    <div class="box">
-      <h3>Кто что освоил</h3>
-      <ul class="tight">
-        <li>Выберите группу и добавьте учеников. Нажатие на клетку меняет статус элемента по кругу: <b>учит → получается → освоил → стабильно → не начинали</b>.</li>
-        <li>«Стабильно» — элемент получается по правилу 10 попыток (8 из 10 и больше) и его можно ставить в программу.</li>
-        <li>Нажмите на имя, чтобы переименовать, перевести в другую группу, записать заметку или удалить.</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Где хранятся данные</h3>
-      <ul class="tight">
-        <li>Только на этом телефоне или компьютере, в браузере. В интернет и в репозиторий ничего не уходит.</li>
-        <li>Чтобы не потерять список при смене телефона или очистке браузера, иногда сохраняйте копию файлом. На другом устройстве её можно загрузить.</li>
-      </ul>
-      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <button type="button" class="btn" id="ros-export">Сохранить копию</button>
-        <button type="button" class="btn" id="ros-import">Загрузить копию</button>
-        <input type="file" id="ros-file" accept=".json,application/json" hidden>
-      </div>
-      <p class="ros-warn" id="ros-nostore" hidden style="margin-top:10px">На этой странице браузер не даёт сохранять данные: список пропадёт после закрытия. Откройте сайт на GitHub Pages или установите его как приложение.</p>
-    </div>
+  <div class="seg" id="ros-groups" role="group" aria-label="Группа"></div>
+  <form class="ros-add" id="ros-add"><input id="ros-name" placeholder="Имя ученика" autocomplete="off" aria-label="Имя ученика" maxlength="60"><button class="btn pri" type="submit">Добавить</button></form>
+  <div class="ros-list" id="ros-list"></div>
+  <div class="ros-foot">
+    <button type="button" class="btn" id="ros-export">Сохранить копию</button>
+    <button type="button" class="btn" id="ros-import">Загрузить копию</button>
+    <input type="file" id="ros-file" accept=".json,application/json" hidden>
   </div>
-  <div class="ros-bar">
-    <div class="seg" id="ros-groups" role="group" aria-label="Группа"></div>
-    <form class="ros-add" id="ros-add"><input id="ros-name" placeholder="Имя ученика" autocomplete="off" aria-label="Имя ученика" maxlength="60"><button class="btn pri" type="submit">Добавить</button></form>
-  </div>
-  <div class="st-legend" id="ros-legend"></div>
-  <div class="mx-wrap"><table class="mx" id="ros-table"></table></div>
+  <p class="ros-warn" id="ros-nostore" hidden>На этой странице браузер не даёт сохранять данные: список пропадёт после закрытия.</p>
   <dialog class="ros-dlg" id="ros-dlg">
     <form method="dialog" id="ros-form">
       <h3 id="ros-dlg-h">Ученик</h3>
@@ -656,6 +651,14 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
         <span style="display:flex;gap:8px"><button type="button" class="btn" id="ros-cancel">Отмена</button><button type="submit" class="btn pri" value="save">Сохранить</button></span>
       </div>
     </form>
+  </dialog>
+  <dialog class="sheet" id="ros-sheet" aria-labelledby="ros-sheet-h">
+    <div class="sheet-top">
+      <button type="button" class="tb-back" id="ros-sheet-back" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="sheet-t"><h2 id="ros-sheet-h"></h2><p id="ros-sheet-sub"></p></div>
+      <button type="button" class="btn" id="ros-sheet-edit">Изменить</button>
+    </div>
+    <div class="sheet-body" id="ros-sheet-body"></div>
   </dialog>
 </section>
 
@@ -1023,9 +1026,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .hero-t b{font-size:23px;line-height:1.2;font-weight:700}
 .hero-t span{color:#c4d3e6;font-size:15px}
 .weekdots{position:relative;display:flex;gap:6px}
-.weekdots span{flex:1;text-align:center;font:600 12.5px var(--f-body);padding:7px 0;border-radius:11px;background:rgba(255,255,255,.08);color:#c4d3e6}
-.weekdots .past{opacity:.5}
-.weekdots .now{background:var(--accent);color:#0d1318}
+.weekdots button{all:unset;box-sizing:border-box;flex:1;min-height:52px;cursor:pointer;display:grid;place-items:center;align-content:center;gap:1px;text-align:center;font:600 12.5px/1.2 var(--f-body);border-radius:13px;background:rgba(255,255,255,.08);color:#d3deed;transition:background .15s,transform .12s}
+.weekdots button small{font:500 11px var(--f-body);opacity:.75}
+.weekdots button.past{opacity:.6}
+.weekdots button.now{box-shadow:inset 0 0 0 1.5px rgba(126,162,255,.9)}
+.weekdots button[aria-pressed="true"]{background:var(--accent);color:#0d1318;opacity:1}
+.weekdots button[aria-pressed="true"] small{opacity:.8}
+.weekdots button:active{transform:scale(.94)}
+.weekdots button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.home.still>*{animation:none!important}
 .hcard-ttl{display:flex;align-items:center;gap:10px;min-width:0}
 .mi.sm{width:34px;height:34px;border-radius:11px}
 .mi.sm svg{width:18px;height:18px}
@@ -1074,6 +1083,49 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(126,162,255,.0)}50%{box-shadow:0 0 0 7px rgba(126,162,255,.18)}}
 @keyframes breathe{0%,100%{filter:drop-shadow(0 0 4px rgba(126,162,255,.4))}50%{filter:drop-shadow(0 0 11px rgba(126,162,255,.75))}}
 @keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+</style>
+
+<style>
+/* ---------- ученики: список карточек и карточка ученика ---------- */
+#roster{display:grid;gap:14px;align-content:start}
+.ros-add{display:flex;gap:8px;max-width:none;flex:none}
+.ros-add input{flex:1;min-height:48px}
+.ros-list{display:grid;gap:10px}
+.ros-empty{padding:28px 12px;text-align:center;color:var(--muted);line-height:1.6}
+.ath{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--surface)}
+.ath:active{background:#1d2a35}
+.ath:focus-visible{outline:2px solid var(--accent)}
+.ath-n{min-width:0;display:grid;gap:1px}
+.ath-n b{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ath-n small{color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ath-c{font-size:20px;font-weight:700;color:var(--ok);text-align:right}
+.ath-c i{font-style:normal;font-size:13px;color:var(--muted);font-weight:500}
+.ath-bar{grid-column:1/-1;display:flex;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.ath-bar .a{background:var(--ok)}
+.ath-bar .b{background:var(--accent)}
+.ros-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ros-foot .btn{flex:1 1 140px}
+dialog.sheet{width:min(560px,100vw);height:min(100dvh,880px);max-height:100dvh;margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
+.sheet-top{flex:none;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.sheet-t{flex:1;min-width:0;display:grid}
+.sheet-t h2{font-size:20px;line-height:1.2;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-t p{color:var(--muted);font-size:13px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-body{flex:1;overflow:auto;padding:6px 14px calc(24px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.sheet-body h4{margin:18px 4px 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.el-list{background:var(--surface);border-radius:18px;overflow:hidden}
+.el-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:56px;cursor:pointer}
+.el-row+.el-row{border-top:1px solid var(--line)}
+.el-row:active{background:rgba(255,255,255,.05)}
+.el-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.el-n{font-size:17px;font-weight:600}
+.st-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;font-size:14px;font-weight:600;background:transparent;color:var(--muted);min-width:128px;box-sizing:border-box}
+.st-pill.s1{background:var(--warn-soft);color:var(--warn)}.st-pill.s2{background:var(--accent-soft);color:var(--accent)}
+.st-pill.s3{background:var(--ok-soft);color:var(--ok)}.st-pill.s4{background:var(--ok);color:#0d1318}
+@media (max-width:640px){
+  dialog.sheet{width:100vw;height:100dvh;border-radius:0;border:0}
+}
 </style>
 
 <div class="run" id="run" hidden role="dialog" aria-modal="true" aria-labelledby="run-title">
@@ -2102,7 +2154,6 @@ renderCalendar();
     junior:[['Двойные',JUMPS.map(j=>'2'+j)],['Тройные',JUMPS.map(j=>'3'+j)],['Вращения',SPINS_PRO]],
     amateur:[['Одинарные',JUMPS.map(j=>'1'+j)],['Двойные',JUMPS.slice(0,5).map(j=>'2'+j)],['Вращения',SPINS_AM]]
   };
-  const SHORT={'Комбинированное':'Комб.','Со сменой ноги':'Смена ноги','Прыжок во вращение':'Прыжок во вр.'};
   const SV=b=>'<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">'+b+'</svg>';
   const ST=[
     [SV('<circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4" opacity=".6"/>'),'не начинали'],
@@ -2111,7 +2162,7 @@ renderCalendar();
     [SV('<circle cx="10" cy="10" r="7" fill="currentColor"/><path d="M6.6 10.2l2.4 2.4 4.5-4.9" fill="none" stroke="#0d1318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'),'освоил'],
     [SV('<path d="M10 2.6l2.3 4.7 5.1.7-3.7 3.6.9 5.1L10 14.3l-4.6 2.4.9-5.1L2.6 8l5.1-.7z" fill="currentColor"/>'),'стабильно']
   ];
-  let canStore=true,data={v:1,athletes:[]},group='amateur';
+  let canStore=true,data={v:1,athletes:[]},group='amateur',openId=null;
   try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.athletes))data=d;}group=localStorage.getItem(KEY+':g')||group;
     localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t');}catch(e){canStore=false}
   if(!GROUPS[group])group='amateur';
@@ -2119,30 +2170,62 @@ renderCalendar();
   const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false;$('ros-nostore').hidden=false}};
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  $('ros-legend').innerHTML=ST.map((s,k)=>`<span><span class="st s${k}">${s[0]}</span>${s[1]}</span>`).join('');
+  const stOf=(a,x)=>Math.min(4,Math.max(0,Math.floor(+(a.st||{})[x]||0)));
+  const total=g=>SETS[g].reduce((n,[,e])=>n+e.length,0);
   function renderGroups(){
     $('ros-groups').innerHTML=Object.entries(GROUPS).map(([k,n])=>{const c=data.athletes.filter(a=>a.g===k).length;return `<button type="button" data-g="${k}" aria-pressed="${k===group}">${n}${c?` · ${c}`:''}</button>`}).join('');
   }
+  /* список учеников: карточка с полосой прогресса */
   function render(){
     renderGroups();
     const list=data.athletes.filter(a=>a.g===group).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
-    const sets=SETS[group],els=sets.flatMap(([,e])=>e);
-    const firsts=new Set(sets.map(([,e])=>e[0]));
-    let h=`<thead><tr class="sec"><th class="nm" rowspan="2" style="vertical-align:bottom;padding:7px 10px">Ученик</th>${sets.map(([n,e])=>`<th colspan="${e.length}">${n}</th>`).join('')}</tr>`;
-    h+=`<tr>${els.map(x=>`<th class="${firsts.has(x)?'first':''}" title="${esc2(x)}">${esc2(SHORT[x]||x)}</th>`).join('')}</tr></thead>`;
-    if(!list.length){h+=`<tbody><tr><td class="ros-empty" colspan="${els.length+1}">В группе «${GROUPS[group]}» пока никого. Добавьте учеников полем выше.</td></tr></tbody>`;$('ros-table').innerHTML=h;return;}
-    h+='<tbody>'+list.map(a=>`<tr><td class="nm"><button type="button" data-edit="${a.id}" title="${esc2(a.note||'Изменить')}">${esc2(a.name)}${a.note?`<small>${esc2(a.note)}</small>`:''}</button></td>${els.map(x=>{const s=Math.min(4,Math.max(0,Math.floor(+(a.st||{})[x]||0)));return `<td class="c${firsts.has(x)?' first':''}"><button type="button" data-a="${a.id}" data-el="${esc2(x)}" aria-label="${esc2(a.name)}, ${esc2(x)}: ${ST[s][1]}"><span class="st s${s}">${ST[s][0]}</span></button></td>`}).join('')}</tr>`).join('')+'</tbody>';
-    h+=`<tfoot><tr><td class="nm" style="padding:7px 10px;font-family:var(--f-body)">Освоили</td>${els.map(x=>{const c=list.filter(a=>((a.st||{})[x]||0)>=3).length;return `<td class="${firsts.has(x)?'first':''}">${c?`${c}/${list.length}`:'–'}</td>`}).join('')}</tr></tfoot>`;
-    $('ros-table').innerHTML=h;
+    if(!list.length){$('ros-list').innerHTML=`<div class="ros-empty">В группе «${GROUPS[group]}» пока никого.<br>Введите имя выше и нажмите «Добавить».</div>`;}
+    else{
+      const els=SETS[group].flatMap(([,e])=>e),N=els.length;
+      $('ros-list').innerHTML=list.map(a=>{
+        const m=els.filter(x=>stOf(a,x)>=3).length,p=els.filter(x=>{const s=stOf(a,x);return s===1||s===2}).length;
+        return `<button type="button" class="ath" data-open="${a.id}"><span class="ath-n"><b>${esc2(a.name)}</b>${a.note?`<small>${esc2(a.note)}</small>`:''}</span><span class="ath-c">${m}<i>/${N}</i></span><span class="ath-bar"><i class="a" style="width:${100*m/N}%"></i><i class="b" style="width:${100*p/N}%"></i></span></button>`;
+      }).join('');
+    }
+    if(openId)renderSheet();
   }
+  /* карточка ученика: все элементы списком, нажатие меняет статус */
+  const sheet=$('ros-sheet');
+  function renderSheet(){
+    const a=data.athletes.find(x=>x.id===openId);if(!a){closeSheet(true);return}
+    $('ros-sheet-h').textContent=a.name;
+    const g=GROUPS[a.g];$('ros-sheet-sub').textContent=g+(a.note?' · '+a.note:'');
+    const top=$('ros-sheet-body').scrollTop;
+    $('ros-sheet-body').innerHTML=SETS[a.g].map(([n,els])=>`<h4>${n}</h4><div class="el-list">${els.map(x=>{const s=stOf(a,x);return `<button type="button" class="el-row" data-el="${esc2(x)}" aria-label="${esc2(x)}: ${ST[s][1]}. Нажмите, чтобы изменить"><span class="el-n">${esc2(x)}</span><span class="st-pill s${s}">${ST[s][0]}<span>${ST[s][1]}</span></span></button>`}).join('')}</div>`).join('');
+    $('ros-sheet-body').scrollTop=top;
+  }
+  function openSheet(id){
+    openId=id;renderSheet();
+    try{history.pushState({id:'roster',n:((history.state&&history.state.n)||0)+1,sheet:1},'','#roster')}catch(e){}
+    if(sheet.showModal)sheet.showModal();else sheet.setAttribute('open','');
+    $('ros-sheet-body').scrollTop=0;
+  }
+  function closeSheet(fromHistory){
+    if(sheet.open||sheet.hasAttribute('open')){if(sheet.close)sheet.close();else sheet.removeAttribute('open')}
+    openId=null;
+    if(!fromHistory){try{if(history.state&&history.state.sheet)history.back()}catch(e){}}
+  }
+  addEventListener('popstate',()=>{if(openId)closeSheet(true)});
+  sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet(false)});
+  $('ros-sheet-back').addEventListener('click',()=>closeSheet(false));
+  $('ros-sheet-edit').addEventListener('click',()=>{if(openId)openEdit(openId)});
+  $('ros-sheet-body').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-el]');if(!b||!openId)return;
+    const a=data.athletes.find(x=>x.id===openId);if(!a)return;
+    a.st=a.st||{};const k=b.dataset.el;a.st[k]=(((a.st[k]||0)+1)%ST.length);if(!a.st[k])delete a.st[k];
+    a.upd=new Date().toISOString().slice(0,10);save();
+    render();
+    const again=$('ros-sheet-body').querySelector(`button[data-el="${CSS.escape(k)}"]`);again&&again.focus({preventScroll:true});
+  });
+  $('ros-list').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(b)openSheet(b.dataset.open)});
   $('ros-groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;group=b.dataset.g;try{localStorage.setItem(KEY+':g',group)}catch(e){}render()});
   $('ros-add').addEventListener('submit',e=>{e.preventDefault();const n=$('ros-name').value.trim();if(!n)return;data.athletes.push({id:uid(),name:n,g:group,st:{},note:''});save();$('ros-name').value='';render();$('ros-name').focus()});
-  $('ros-table').addEventListener('click',e=>{
-    const c=e.target.closest('button[data-a]');
-    if(c){const a=data.athletes.find(x=>x.id===c.dataset.a);if(!a)return;a.st=a.st||{};const k=c.dataset.el;a.st[k]=(((a.st[k]||0)+1)%ST.length);if(!a.st[k])delete a.st[k];a.upd=new Date().toISOString().slice(0,10);save();render();
-      const again=$('ros-table').querySelector(`button[data-a="${a.id}"][data-el="${CSS.escape(k)}"]`);again&&again.focus();return;}
-    const ed=e.target.closest('button[data-edit]');if(ed)openEdit(ed.dataset.edit);
-  });
+  /* правка имени, группы, заметки */
   const dlg=$('ros-dlg'),form=$('ros-form');let editing=null;
   form.elements.g.innerHTML=Object.entries(GROUPS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
   function openEdit(id){
@@ -2155,7 +2238,8 @@ renderCalendar();
     editing.name=n;editing.g=form.elements.g.value;editing.note=form.elements.note.value.trim();save();closeDlg();render();});
   $('ros-cancel').addEventListener('click',closeDlg);
   $('ros-del').addEventListener('click',async()=>{if(!editing)return;if(!await askYes(`Удалить ${editing.name} и все отметки? Вернуть можно только из сохранённой копии.`,'Удалить'))return;
-    data.athletes=data.athletes.filter(x=>x!==editing);save();closeDlg();render();});
+    data.athletes=data.athletes.filter(x=>x!==editing);save();closeDlg();if(openId===editing.id)closeSheet(false);render();});
+  /* копия файлом */
   $('ros-export').addEventListener('click',()=>{
     const name=`ucheniki-${new Date().toISOString().slice(0,10)}.json`,text=JSON.stringify(data,null,1);
     if(window.AndroidBridge&&AndroidBridge.saveFile){AndroidBridge.saveFile(name,text);return;} // Android-приложение: системное окно «Сохранить»
@@ -2204,12 +2288,18 @@ document.querySelectorAll('.intro .box,.info .box').forEach(box=>{
 });
 /* ---------- «Сегодня»: занятия дня одной кнопкой ---------- */
 const WD_FULL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+document.addEventListener('click',e=>{const b=e.target.closest('.weekdots button');if(!b)return;homeIdx=+b.dataset.hd;renderHome(true)});
 const WEEKN={after:'После старта',load:'Ударная',pre:'Предстартовая'};
-function renderHome(){
+let homeIdx=null; // выбранный день недели на «Сегодня»: 0 = Пн … 6 = Вс
+function renderHome(still){
   const el=document.getElementById('home-body');
-  const n=new Date(),dn=DAYS[n.getDay()];
+  el.classList.toggle('still',!!still);
+  const n=new Date(),ti=(n.getDay()+6)%7;
+  if(homeIdx===null)homeIdx=ti;
+  const isNowDay=homeIdx===ti,dn=DAYS[(homeIdx+1)%7];
+  const selDate=new Date(n.getFullYear(),n.getMonth(),n.getDate()+homeIdx-ti);
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const today=iso(n);
+  const today=iso(n),selIso=iso(selDate);
   const sum=b=>b.reduce((a,x)=>a+x[0],0);
   const sessRow=(name,sub,label,blocks)=>`<div class="hrow"><div class="hrow-top"><div class="hrow-t"><b>${name}</b><span>${sub}</span></div>${runBtn(label,blocks,'▶ Начать','big')}</div><details><summary>Что в занятии</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul></details></div>`;
   let amToday=false;
@@ -2221,27 +2311,32 @@ function renderHome(){
       else if(s.comp)rows+=`<div class="hrow comp"><b>Старт: ${s.name}</b>${s.f?`<span>${s.f}</span>`:''}</div>`;
       else rows+=sessRow(`${s.t?s.t+' · ':''}${s.name}`,`${sum(s.b)} мин · ${s.b.length} блоков${s.f?' · '+s.f:''}`,`${title} · ${dn} · ${s.t} · ${s.name}`,s.b);
     });
-    if(!rows)rows='<div class="hrow off">Сегодня занятий нет</div>';
+    if(!rows)rows='<div class="hrow off">Занятий нет</div>';
     return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:${color}">${ico('star')}</span><h2>${title}</h2></div>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div>${rows}</article>`;
   }
   function amateurCard(){
     const dates=[];
     CAL.forEach(([thu,sun,k,note])=>{dates.push([thu,'Чт',k,note],[sun,'Вс',k,note])});
-    const nxt=dates.find(d=>d[0]>=today);
-    if(!nxt)return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><h2>Любители</h2></div><div class="hrow off">Календарь закончился. Откройте «Планы → Календарь».</div></article>`;
-    const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;amToday=isToday;
+    const exact=dates.find(d=>d[0]===selIso);
+    const nxt=exact||(isNowDay?dates.find(d=>d[0]>=today):null);
+    const head=`<div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div></div>`;
+    if(!nxt)return `<article class="hcard" style="--gc:var(--ok)">${head}<div class="hrow off">${isNowDay?'Календарь закончился. Откройте «Планы → Календарь».':'Занятий нет: любители катаются в Чт и Вс'}</div></article>`;
+    const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;amToday=!!exact;
     const x=dd(date);
     const when=isToday?'Сегодня':`${wd}, ${x.d} ${MONTHS_G[x.m-1]}`;
     let rows=sessRow(`Лёд · 60 мин`,`${p.name}`,`Любители · ${p.name} · ${wd} ${fmt(date)}`,lessonBlocks(p));
     if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow(`${o.name}`,`${sum(o.b)} мин до льда`,`Любители · ${o.name}`,o.b)+rows;}
-    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div><span class="hcard-sub">${isToday?'Занятие сегодня':'Ближайшее занятие: '+when}</span></div>${isToday?'':''}${rows}${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
+    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div><span class="hcard-sub">${exact?(isToday?'Занятие сегодня':'Занятие '+when):'Ближайшее занятие: '+when}</span></div>${isToday?'':''}${rows}${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
   }
   const cards=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
   const cnt=['senior','junior'].reduce((a,g)=>{const d=PLANS[g][weekState[g]].days.find(x=>x.d===dn);return a+(d?d.s.filter(x=>!x.off&&!x.comp).length:0)},0)+(amToday?1:0);
   const hr=n.getHours(),hello=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
   const word=cnt%10===1&&cnt%100!==11?'занятие':(cnt%10>=2&&cnt%10<=4&&(cnt%100<10||cnt%100>=20))?'занятия':'занятий';
-  const ti=(n.getDay()+6)%7,P='M6 70C60 14 104 14 134 44S206 84 238 40 296 14 334 46';
-  const hero=`<section class="hero"><svg class="hero-art" viewBox="0 0 340 150" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#7ea2ff" stop-opacity="0"/><stop offset=".55" stop-color="#7ea2ff"/><stop offset="1" stop-color="#5fd0a0"/></linearGradient></defs><g transform="translate(0,30)"><path class="trace" pathLength="100" d="${P}"/><circle r="4.5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.7;1" path="${P}"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="5s" repeatCount="indefinite"/></circle></g></svg><div class="hero-t"><b>${hello}</b><span>${cnt?`Сегодня ${cnt} ${word} на льду`:'Сегодня льда нет'}</span></div><div class="weekdots">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((x,i)=>`<span class="${i===ti?'now':i<ti?'past':''}">${x}</span>`).join('')}</div></section>`;
+  const wdn=WD_FULL[(homeIdx+1)%7],P='M6 70C60 14 104 14 134 44S206 84 238 40 296 14 334 46';
+  const title=isNowDay?hello:wdn[0].toUpperCase()+wdn.slice(1)+', '+selDate.getDate()+' '+MONTHS_G[selDate.getMonth()];
+  const lead=cnt?(isNowDay?'Сегодня ':'')+cnt+' '+word+' на льду':(isNowDay?'Сегодня льда нет':'В этот день льда нет');
+  const dots=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((x,i)=>{const dt=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i-ti).getDate();return `<button type="button" data-hd="${i}" class="${i===ti?'now':''}${i<ti?' past':''}" aria-pressed="${i===homeIdx}" aria-label="${x}, ${dt}">${x}<small>${dt}</small></button>`}).join('');
+  const hero=`<section class="hero"><svg class="hero-art" viewBox="0 0 340 150" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#7ea2ff" stop-opacity="0"/><stop offset=".55" stop-color="#7ea2ff"/><stop offset="1" stop-color="#5fd0a0"/></linearGradient></defs><g transform="translate(0,30)"><path class="trace" pathLength="100" d="${P}"/><circle r="4.5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.7;1" path="${P}"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="5s" repeatCount="indefinite"/></circle></g></svg><div class="hero-t"><b>${title}</b><span>${lead}</span></div><div class="weekdots" role="group" aria-label="День недели">${dots}</div></section>`;
   el.innerHTML=hero+cards;
 }
 
@@ -2288,13 +2383,14 @@ const SCREENS={
   skillsmenu:{tab:'skills',title:'Навыки'},
   skills:{tab:'skills',title:'Лестница навыков',parent:'skillsmenu'},
   base:{tab:'skills',title:'База упражнений',parent:'skillsmenu'},
-  roster:{tab:'roster',title:'Ученики',sub:'Кто какие элементы освоил'},
+  roster:{tab:'roster',title:'Ученики'},
   refmenu:{tab:'ref',title:'Справка'},
   reqs:{tab:'ref',title:'Требования 26/27',parent:'refmenu'},
   norms:{tab:'ref',title:'Нормы и методика',parent:'refmenu'},
   'info-plans':{tab:'ref',title:'Как устроены планы',parent:'refmenu'},
   'info-amateur':{tab:'ref',title:'Любители: правила',parent:'refmenu'},
-  'info-skills':{tab:'ref',title:'Навыки и база',parent:'refmenu'}
+  'info-skills':{tab:'ref',title:'Навыки и база',parent:'refmenu'},
+  'info-roster':{tab:'ref',title:'Как вести учеников',parent:'refmenu'}
 };
 const row=(id,t,sub,color,ic,view)=>`<button type="button" class="mrow" data-go-panel="${id}"${view?` data-view="${view}"`:''} style="--c:${color}"><span class="mi">${ico(ic)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true">${SVGI.go}</svg></button>`;
 const MENUS={
@@ -2316,7 +2412,8 @@ const MENUS={
   }</div><div class="mhead">Пояснения</div><div class="mlist">${
     row('info-plans','Как устроены планы','КМС · МС, 1–2 разряд, календарь','var(--accent)','plans')+
     row('info-amateur','Любители: правила','10 попыток, категории, лестница элементов','var(--ok)','star')+
-    row('info-skills','Навыки и база','Как устроены лестница и база упражнений','var(--warn)','skills')
+    row('info-skills','Навыки и база','Как устроены лестница и база упражнений','var(--warn)','skills')+
+    row('info-roster','Как вести учеников','Статусы элементов и сохранение копии','var(--ok)','roster')
   }</div>`
 };
 let curScreen='home';
@@ -2334,7 +2431,7 @@ function show(id){
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
   if(id==='home')renderHome();
   if(MENUS[id])document.getElementById(id).innerHTML=MENUS[id]();
-  const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=!['refmenu','reqs','norms','info-plans','info-amateur','info-skills'].includes(id);
+  const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=!['refmenu','reqs','norms','info-plans','info-amateur','info-skills','info-roster'].includes(id);
 }
 function go(id,replace){
   if(!SCREENS[id])id='home';
