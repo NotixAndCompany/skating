@@ -1263,6 +1263,8 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
 .sheet-t h2{font-size:20px;line-height:1.2;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet-t p{color:var(--muted);font-size:13px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet-body{flex:1;overflow:auto;padding:6px 14px calc(24px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.sheet-body .el-sec{margin:26px 4px 0;font-size:16px;font-weight:600;color:var(--ink)}
+.sheet-body .el-sec+h4{margin-top:10px}
 .sheet-body h4{margin:18px 4px 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .el-list{background:var(--surface);border-radius:18px;overflow:hidden}
 .el-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:56px;cursor:pointer}
@@ -2816,14 +2818,19 @@ renderCalendar();
   const $=id=>document.getElementById(id);
   const KEY='coachRoster';
   const GROUPS={senior:'КМС · МС',junior:'1–2 разряд',amateur:'Любители'};
-  const JUMPS=['S','T','Lo','F','Lz','A'];
-  const SPINS_PRO=['Волчок','Либела','Заклон','Бильман','Комбинированное','Со сменой ноги','Прыжок во вращение'];
-  const SPINS_AM=['Винт','Волчок','Либела','Со сменой ноги','Заклон'];
-  const SETS={
-    senior:[['Двойные',JUMPS.map(j=>'2'+j)],['Тройные',JUMPS.map(j=>'3'+j)],['Вращения',SPINS_PRO]],
-    junior:[['Двойные',JUMPS.map(j=>'2'+j)],['Тройные',JUMPS.map(j=>'3'+j)],['Вращения',SPINS_PRO]],
-    amateur:[['Одинарные',JUMPS.map(j=>'1'+j)],['Двойные',JUMPS.slice(0,5).map(j=>'2'+j)],['Вращения',SPINS_AM]]
-  };
+  /* элементы карточки — навыки лестницы от «Базового катания» до тройных; ключ статуса — название навыка */
+  const SEC_KEYS=['skate','first','single','double','triple'];
+  const SET_ALL=LADDER.filter(x=>SEC_KEYS.includes(x.k)).flatMap(sec=>sec.steps.map(st=>[st.n,st.sk.map(k=>k.n),sec.n]));
+  const SETS={senior:SET_ALL,junior:SET_ALL,amateur:SET_ALL};
+  /* прежние ключи (1S, 2T, Бильман…) → названия навыков: отметки переносятся один раз */
+  const OLD={};
+  [['S','Сальхов'],['T','Тулуп'],['Lo','Риттбергер'],['F','Флип'],['Lz','Лутц'],['A','Аксель']].forEach(([j,n])=>{
+    OLD['1'+j]=n;OLD['2'+j]='Двойной '+n+' (2'+j+')';OLD['3'+j]='Тройной '+n+' (3'+j+')';
+  });
+  Object.assign(OLD,{'Комбинированное':'Комбинированное вращение','Со сменой ноги':'Вращения со сменой ноги','Заклон':'Заклон и Бильман','Бильман':'Заклон и Бильман'});
+  const mig=a=>{const st=a&&a.st;if(!st)return false;let ch=false;
+    for(const [o,n] of Object.entries(OLD))if(o in st){st[n]=Math.max(st[n]||0,st[o]);delete st[o];ch=true}
+    return ch};
   const SV=b=>'<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">'+b+'</svg>';
   const ST=[
     [SV('<circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4" opacity=".6"/>'),'не начинали'],
@@ -2836,6 +2843,7 @@ renderCalendar();
   try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.athletes))data=d;}group=localStorage.getItem(KEY+':g')||group;
     localStorage.setItem(KEY+':t','1');localStorage.removeItem(KEY+':t');}catch(e){canStore=false}
   if(!GROUPS[group])group='amateur';
+  if(data.athletes.map(mig).some(Boolean))try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   $('ros-nostore').hidden=canStore;
   const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false;$('ros-nostore').hidden=false}window.SYNC&&SYNC.sched()};
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2866,7 +2874,8 @@ renderCalendar();
     $('ros-sheet-h').textContent=a.name;
     const g=GROUPS[a.g];$('ros-sheet-sub').textContent=g+(a.note?' · '+a.note:'');
     const top=$('ros-sheet-body').scrollTop;
-    $('ros-sheet-body').innerHTML=SETS[a.g].map(([n,els])=>`<h4>${n}</h4><div class="el-list">${els.map(x=>{const s=stOf(a,x);return `<button type="button" class="el-row" data-el="${esc2(x)}" aria-label="${esc2(x)}: ${ST[s][1]}. Нажмите, чтобы изменить"><span class="el-n">${esc2(x)}</span><span class="st-pill s${s}">${ST[s][0]}<span>${ST[s][1]}</span></span></button>`}).join('')}</div>`).join('');
+    let lastSec='';
+    $('ros-sheet-body').innerHTML=SETS[a.g].map(([n,els,sec])=>{const hs=sec&&sec!==lastSec?`<h3 class="el-sec">${esc2(sec)}</h3>`:'';lastSec=sec;return hs+`<h4>${esc2(n)}</h4><div class="el-list">${els.map(x=>{const s=stOf(a,x);return `<button type="button" class="el-row" data-el="${esc2(x)}" aria-label="${esc2(x)}: ${ST[s][1]}. Нажмите, чтобы изменить"><span class="el-n">${esc2(x)}</span><span class="st-pill s${s}">${ST[s][0]}<span>${ST[s][1]}</span></span></button>`}).join('')}</div>`}).join('');
     $('ros-sheet-body').scrollTop=top;
   }
   function openSheet(id){
@@ -2924,13 +2933,13 @@ renderCalendar();
       if(!d||!Array.isArray(d.athletes)||d.athletes.some(a=>!a||typeof a.name!=='string'||!GROUPS[a.g]))throw new Error('format');
       if(!await askYes(`В копии ${d.athletes.length} учеников. Заменить ими текущий список (${data.athletes.length})?`,'Заменить'))return;
       const keep=new Set(d.athletes.map(a=>String(a.id||'')));data.athletes.forEach(a=>{if(!keep.has(a.id))TOMB.add('roster',a.id)});
-      data={v:1,athletes:d.athletes.map(a=>({id:String(a.id||uid()),name:a.name.slice(0,60),g:a.g,note:String(a.note||'').slice(0,500),st:a.st&&typeof a.st==='object'?a.st:{},upd:a.upd,u:Date.now()}))};
+      data={v:1,athletes:d.athletes.map(a=>{mig(a);return a}).map(a=>({id:String(a.id||uid()),name:a.name.slice(0,60),g:a.g,note:String(a.note||'').slice(0,500),st:a.st&&typeof a.st==='object'?a.st:{},upd:a.upd,u:Date.now()}))};
       save();render();
     }catch(err){askYes('Не получилось прочитать файл: это не копия списка учеников.','Понятно',null)}
   });
   SYNCSRC.roster={
     list:()=>data.athletes.map(a=>({id:a.id,u:a.u||0,j:a})),
-    upsert:(id,j,u)=>{const o={...j,id,u};const i=data.athletes.findIndex(a=>a.id===id);if(i<0)data.athletes.push(o);else data.athletes[i]=o;save()},
+    upsert:(id,j,u)=>{const o={...j,id,u};mig(o);const i=data.athletes.findIndex(a=>a.id===id);if(i<0)data.athletes.push(o);else data.athletes[i]=o;save()},
     remove:id=>{data.athletes=data.athletes.filter(a=>a.id!==id);if(openId===id)closeSheet(true);save()},
     refresh:()=>render()
   };
