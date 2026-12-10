@@ -2698,7 +2698,7 @@ renderCalendar();
     editing.name=n;editing.g=form.elements.g.value;editing.note=form.elements.note.value.trim();save();closeDlg();render();});
   $('ros-cancel').addEventListener('click',closeDlg);
   $('ros-del').addEventListener('click',async()=>{if(!editing)return;if(!await askYes(`Удалить ${editing.name} и все отметки? Вернуть можно только из сохранённой копии.`,'Удалить'))return;
-    data.athletes=data.athletes.filter(x=>x!==editing);save();closeDlg();if(openId===editing.id)closeSheet(false);render();});
+    const gone=editing;data.athletes=data.athletes.filter(x=>x!==gone);save();closeDlg();if(openId===gone.id)closeSheet(false);render();});
   /* копия файлом */
   $('ros-export').addEventListener('click',()=>{
     const name=`ucheniki-${new Date().toISOString().slice(0,10)}.json`,text=JSON.stringify(data,null,1);
