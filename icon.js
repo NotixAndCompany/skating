@@ -1,48 +1,85 @@
-// Иконка приложения: спираль вращения на тёмно-синем фоне. Рисуется без библиотек (чистый Node), с плавными краями.
+// Иконка приложения: фигурный конёк на тёмном фоне. Рисуется без библиотек (чистый Node), с плавными краями.
 // Слои для адаптивной иконки Android (передний план, фон, одноцветный) и обычные PNG для сайта, Windows и старых Android.
-// Содержимое переднего плана укладывается в безопасный круг 66/108 адаптивной иконки, поэтому на Pixel его не обрезает и не уменьшает.
+// Фигуры заданы в координатах 100×100 (как в SVG), знак по центру: в layer fg/mono он уменьшен до безопасной зоны адаптивной иконки.
 const zlib = require('zlib');
 
-const MINT = [0x5f, 0xd0, 0xa0], BLUE = [0x7e, 0xa2, 0xff], WHITE = [255, 255, 255];
-const BG_IN = [0x2a, 0x4d, 0x8a], BG_OUT = [0x0d, 0x16, 0x26];
+const WHITE = [0xe8, 0xee, 0xf5], BLUE = [0x7e, 0xa2, 0xff], GRAY = [0xaa, 0xb7, 0xc6], DARK = [0x0d, 0x13, 0x18];
+const BG = DARK, MONO = [255, 255, 255];
 
-/* спираль: от центра наружу, 1,85 оборота */
-const TURNS = 1.85, R0 = 0.03, R1 = 0.262, W = 0.078, DOT = 0.058, A0 = -Math.PI * 0.62, N = 150;
-const pts = [];
-for (let i = 0; i <= N; i++) {
-  const t = i / N, th = A0 + t * TURNS * 2 * Math.PI, r = R0 + (R1 - R0) * t;
-  pts.push([0.5 + r * Math.cos(th), 0.5 + r * Math.sin(th), t]);
-}
-/* сетка для быстрого поиска ближайших отрезков */
-const G = 32, grid = Array.from({ length: G * G }, () => []);
-for (let i = 0; i < N; i++) {
-  const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
-  const lo = [Math.min(x0, x1) - W, Math.min(y0, y1) - W], hi = [Math.max(x0, x1) + W, Math.max(y0, y1) + W];
-  for (let gy = Math.max(0, Math.floor(lo[1] * G)); gy <= Math.min(G - 1, Math.floor(hi[1] * G)); gy++)
-    for (let gx = Math.max(0, Math.floor(lo[0] * G)); gx <= Math.min(G - 1, Math.floor(hi[0] * G)); gx++) grid[gy * G + gx].push(i);
-}
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/* фигуры в порядке рисования: fill — заливка контура, stroke — линия с круглыми концами, circle — точка */
+const SHAPES = [
+  { t: 'fill', c: WHITE, d: 'M27 11 L50 11 C52.5 19 52.5 28 51 36 C51 44 55 48 62 50 C70 52.5 78 54 82 58 C86 62 85 67 81 68 L34 68 C28 66 24.5 58 25.5 50 C26 41 29.5 35 28.5 25 C28 19 27 15 27 11 Z' },
+  { t: 'stroke', c: BLUE, w: 5.5, d: 'M27 11 L50 11' },
+  { t: 'stroke', c: GRAY, w: 1.5, d: 'M50 12 C53 19 53 28 51.5 36' },
+  { t: 'stroke', c: DARK, w: 1.2, d: 'M43 25 L48.5 25 M43.5 31 L49.5 31 M44 37 L50.5 37 M48 43 L56 45' },
+  ...[[43, 25], [48.5, 25], [43.5, 31], [49.5, 31], [44, 37], [50.5, 37], [48, 43], [56, 45]].map(([x, y]) => ({ t: 'circle', c: DARK, x, y, r: 1.3 })),
+  { t: 'stroke', c: GRAY, w: 1.2, d: 'M70 54.5 C74 56 78 58 81 61' },
+  { t: 'stroke', c: BLUE, w: 3, d: 'M30 68.5 H81' },
+  { t: 'fill', c: BLUE, d: 'M30 70 H43 L41.5 75 H31.5 Z' },
+  { t: 'fill', c: BLUE, d: 'M63 70 H79 L77 73.5 H63 Z' },
+  { t: 'fill', c: BLUE, d: 'M34 75 H38 V81 H34 Z' },
+  { t: 'fill', c: BLUE, d: 'M66 73.5 H70.5 L71.5 81 H67 Z' },
+  { t: 'stroke', c: BLUE, w: 3.6, d: 'M22 79 C24 82.5 27 82.5 30 82.5 H75 C82 82.5 87 79 89 73' }
+];
+const CX = 55.5, CY = 47; // центр знака в этих координатах
 
-/* знак: возвращает [цвет, покрытие 0 или 1] */
-function glyph(u, v) {
-  if (u < 0 || v < 0 || u >= 1 || v >= 1) return null;
-  const dx = u - pts[0][0], dy = v - pts[0][1];
-  if (dx * dx + dy * dy < DOT * DOT) return WHITE;
-  const cell = grid[Math.floor(v * G) * G + Math.floor(u * G)];
-  let best = 1e9, bt = 0;
-  for (const i of cell) {
-    const [x0, y0, t0] = pts[i], [x1, y1, t1] = pts[i + 1];
-    const ex = x1 - x0, ey = y1 - y0, l2 = ex * ex + ey * ey;
-    let k = l2 ? ((u - x0) * ex + (v - y0) * ey) / l2 : 0; k = k < 0 ? 0 : k > 1 ? 1 : k;
-    const px = x0 + ex * k - u, py = y0 + ey * k - v, d = px * px + py * py;
-    if (d < best) { best = d; bt = t0 + (t1 - t0) * k; }
+/* разбор пути (M L H V C Z, абсолютные) в ломаные */
+function flatten(d) {
+  const tok = d.match(/[MLHVCZ]|-?\d*\.?\d+/g), subs = [];
+  let cur = null, x = 0, y = 0, i = 0;
+  const num = () => parseFloat(tok[i++]);
+  while (i < tok.length) {
+    const c = tok[i++];
+    if (c === 'M') { x = num(); y = num(); cur = [[x, y]]; subs.push(cur); }
+    else if (c === 'L') { x = num(); y = num(); cur.push([x, y]); }
+    else if (c === 'H') { x = num(); cur.push([x, y]); }
+    else if (c === 'V') { y = num(); cur.push([x, y]); }
+    else if (c === 'C') {
+      const x1 = num(), y1 = num(), x2 = num(), y2 = num(), x3 = num(), y3 = num();
+      for (let k = 1; k <= 24; k++) {
+        const t = k / 24, m = 1 - t;
+        cur.push([m * m * m * x + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t * t * t * x3,
+                  m * m * m * y + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t * t * t * y3]);
+      }
+      x = x3; y = y3;
+    } else if (c === 'Z') { cur.push(cur[0].slice()); }
   }
-  if (best > (W / 2) * (W / 2)) return null;
-  return mix(BLUE, MINT, bt);
+  return subs;
 }
-function background(x, y) {
-  const d = Math.min(1, Math.hypot(x - 0.5, y - 0.4) / 0.78);
-  return mix(BG_IN, BG_OUT, Math.pow(d, 0.85));
+for (const sh of SHAPES) {
+  if (sh.t === 'circle') { sh.box = [sh.x - sh.r, sh.y - sh.r, sh.x + sh.r, sh.y + sh.r]; continue; }
+  sh.subs = flatten(sh.d);
+  const pad = sh.t === 'stroke' ? sh.w / 2 : 0, all = sh.subs.flat();
+  sh.box = [Math.min(...all.map(p => p[0])) - pad, Math.min(...all.map(p => p[1])) - pad,
+            Math.max(...all.map(p => p[0])) + pad, Math.max(...all.map(p => p[1])) + pad];
+}
+function inPoly(x, y, pts) {
+  let ins = false;
+  for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+    const [xa, ya] = pts[a], [xb, yb] = pts[b];
+    if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) ins = !ins;
+  }
+  return ins;
+}
+function nearSeg(x, y, pts, r2) {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], ex = x1 - x0, ey = y1 - y0, l2 = ex * ex + ey * ey;
+    let k = l2 ? ((x - x0) * ex + (y - y0) * ey) / l2 : 0; k = k < 0 ? 0 : k > 1 ? 1 : k;
+    const px = x0 + ex * k - x, py = y0 + ey * k - y;
+    if (px * px + py * py <= r2) return true;
+  }
+  return false;
+}
+/* знак: цвет в точке (координаты 100×100) или null */
+function glyph(x, y) {
+  for (let n = SHAPES.length - 1; n >= 0; n--) {
+    const sh = SHAPES[n], b = sh.box;
+    if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue;
+    if (sh.t === 'circle') { if ((x - sh.x) ** 2 + (y - sh.y) ** 2 <= sh.r * sh.r) return sh.c; }
+    else if (sh.t === 'fill') { if (sh.subs.some(p => inPoly(x, y, p))) return sh.c; }
+    else if (sh.subs.some(p => nearSeg(x, y, p, (sh.w / 2) ** 2))) return sh.c;
+  }
+  return null;
 }
 /* скруглённый квадрат: покрытие 1 внутри */
 function inRound(x, y, rad) {
@@ -51,8 +88,8 @@ function inRound(x, y, rad) {
 }
 
 /* layer: full (фон + знак), fg (знак на прозрачном), bg (только фон), mono (белый знак на прозрачном).
-   scale — во сколько раз увеличить знак; round — скруглить углы (альфа). */
-function render(size, { layer = 'full', scale = 1.3, round = false } = {}) {
+   scale — размер знака (1 = как в SVG); round — скруглить углы (альфа). */
+function render(size, { layer = 'full', scale = 1, round = false } = {}) {
   const SS = 3, ch = layer === 'bg' || (layer === 'full' && !round) ? 3 : 4;
   const row = size * ch + 1, raw = Buffer.alloc(row * size);
   for (let y = 0; y < size; y++) {
@@ -62,11 +99,11 @@ function render(size, { layer = 'full', scale = 1.3, round = false } = {}) {
       for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) {
         const fx = (x + (sx + 0.5) / SS) / size, fy = (y + (sy + 0.5) / SS) / size;
         let col = null, al = 0;
-        const gl = layer === 'bg' ? null : glyph(0.5 + (fx - 0.5) / scale, 0.5 + (fy - 0.5) / scale);
-        if (layer === 'bg') { col = background(fx, fy); al = 1; }
+        const gl = layer === 'bg' ? null : glyph((fx - 0.5) * 100 / scale + CX, (fy - 0.5) * 100 / scale + CY);
+        if (layer === 'bg') { col = BG; al = 1; }
         else if (layer === 'fg') { if (gl) { col = gl; al = 1; } }
-        else if (layer === 'mono') { if (gl) { col = WHITE; al = 1; } }
-        else { col = gl || background(fx, fy); al = 1; }
+        else if (layer === 'mono') { if (gl) { col = MONO; al = 1; } }
+        else { col = gl || BG; al = 1; }
         if (al && round && !inRound(fx, fy, 0.22)) al = 0;
         if (al) { r += col[0]; g += col[1]; b += col[2]; a += 1; }
       }
@@ -96,18 +133,16 @@ function png(size, opts) {
     chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const iconPng = (size, opts = {}) => png(size, { layer: 'full', scale: 1.3, ...opts });          // обычная иконка: знак крупно, весь квадрат
-const iconMaskable = size => png(size, { layer: 'full', scale: 1.0 });                              // для масок системы: знак в безопасной зоне
-const iconLayer = (size, layer) => png(size, { layer, scale: 1.0 });                                // слои адаптивной иконки Android
+const iconPng = (size, opts = {}) => png(size, { layer: 'full', scale: 1, ...opts });          // обычная иконка: весь квадрат
+const iconMaskable = size => png(size, { layer: 'full', scale: 0.82 });                             // для масок системы: знак в безопасной зоне
+const iconLayer = (size, layer) => png(size, { layer, scale: 0.68 });                               // слои адаптивной иконки Android: знак внутри круга 66/108
 
-const f = n => n.toFixed(2);
-const SPIRAL_D = pts.map(([x, y], i) => (i ? 'L' : 'M') + f(0.5 * 100 + (x - 0.5) * 130) + ' ' + f(0.5 * 100 + (y - 0.5) * 130)).join('');
-const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>' +
-  '<radialGradient id="b" cx=".5" cy=".4" r=".78"><stop offset="0" stop-color="#2a4d8a"/><stop offset="1" stop-color="#0d1626"/></radialGradient>' +
-  '<linearGradient id="s" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7ea2ff"/><stop offset="1" stop-color="#5fd0a0"/></linearGradient></defs>' +
-  '<rect width="100" height="100" rx="22" fill="url(#b)"/>' +
-  `<path d="${SPIRAL_D}" fill="none" stroke="url(#s)" stroke-width="${f(W * 130)}" stroke-linecap="round" stroke-linejoin="round"/>` +
-  `<circle cx="${f(pts[0][0] * 100 + (pts[0][0] - 0.5) * 30)}" cy="${f(pts[0][1] * 100 + (pts[0][1] - 0.5) * 30)}" r="${f(DOT * 130)}" fill="#fff"/></svg>\n`;
+const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+const el = sh => sh.t === 'circle' ? `<circle cx="${sh.x}" cy="${sh.y}" r="${sh.r}" fill="${hex(sh.c)}"/>`
+  : sh.t === 'fill' ? `<path d="${sh.d}" fill="${hex(sh.c)}"/>`
+  : `<path d="${sh.d}" fill="none" stroke="${hex(sh.c)}" stroke-width="${sh.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="' + hex(BG) + '"/>' +
+  `<g transform="translate(${50 - CX} ${50 - CY})">` + SHAPES.map(el).join('') + '</g></svg>\n';
 
 // ICO для Windows: внутри PNG 256×256 с прозрачными скруглёнными углами (так умеют Windows Vista и новее)
 function iconIco(size = 256) {

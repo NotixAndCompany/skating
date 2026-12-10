@@ -105,7 +105,10 @@ public class MainActivity extends Activity {
         });
 
         if (state != null) web.restoreState(state);
-        else web.loadUrl(SITE);
+        else {
+            web.loadUrl(SITE);
+            Updater.check(this); // новая версия приложения на GitHub?
+        }
     }
 
     /** Нет сети и нет кэша: показываем копию страницы из APK под тем же адресом. */

@@ -4,6 +4,7 @@
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { checkForUpdate } = require('./updater');
 
 const SITE = 'https://notixandcompany.github.io/skating/';
 
@@ -39,6 +40,7 @@ function createWindow() {
   });
 
   win.loadURL(SITE);
+  win.webContents.once('did-finish-load', () => setTimeout(() => checkForUpdate(win), 3000)); // новая версия приложения на GitHub?
 }
 
 app.on('second-instance', () => {
