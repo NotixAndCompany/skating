@@ -1156,8 +1156,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
 .sp-yt{color:var(--accent);font-size:14px;text-decoration:none}
 .sp-x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;color:var(--muted);font-size:22px;border-radius:50%}
 .sp-find{text-align:center;text-decoration:none}
-.sp-vform{display:grid;gap:8px}
-.sp-vform input,#sp-note{width:100%;box-sizing:border-box;min-height:48px;font:inherit}
+#sp-note{width:100%;box-sizing:border-box;min-height:48px;font:inherit}
 .sp-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sp-nav .btn{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
@@ -2342,13 +2341,12 @@ const LADDER=[
   const sp=document.getElementById('skillpage');
   const store=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
   const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-  const safeUrl=u=>{try{const x=new URL(u.trim());return /^https?:$/.test(x.protocol)?x.href:null}catch(e){return null}};
   const ytId=u=>{try{const x=new URL(u);let id=x.hostname.includes('youtu.be')?x.pathname.slice(1):x.searchParams.get('v')||(x.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/)||[])[1];return /^[\w-]{11}$/.test(id||'')?id:''}catch(e){return''}};
   let curI=0;
   function page(i){
     curI=i;const sk=ALL[i],inf=LADINFO[sk.n]||{},ex=sk.ex;
     const easy=ex.filter(e=>e.lv<sk.lvl),mid=ex.filter(e=>e.lv===sk.lvl),hard=ex.filter(e=>e.lv>sk.lvl);
-    const own=store('skillVideos')[sk.n]||[],vids=(LADVID[sk.n]||[]).concat(own),nb=(LADVID[sk.n]||[]).length,note=store('skillNotes')[sk.n]||'';
+    const vids=LADVID[sk.n]||[],note=store('skillNotes')[sk.n]||'';
     const q=encodeURIComponent(sk.n.replace(/[→+,]/g,' ')+' фигурное катание техника');
     const prev=ALL[i-1],next=ALL[i+1];
     const card=(cls,t,text,list)=>(text||list.length)?`<section class="sp-card ${cls}"><h3>${t}</h3>${text?`<p>${esc(text)}</p>`:''}${list.length?`<div class="sk-ex">${list.map(chip).join('')}</div>`:''}</section>`:'';
@@ -2359,10 +2357,7 @@ const LADDER=[
       ${card('hard','Усложнение',inf.h,hard)}
       ${mid.length?`<section class="sp-card mid"><h3>В самый раз</h3><div class="sk-ex">${mid.map(chip).join('')}</div></section>`:''}
       ${(inf.t&&inf.t.length)?`<section class="sp-card"><h3>Советы</h3><ul>${inf.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`:''}
-      <section class="sp-card"><h3>Видео</h3>
-        ${vids.length?`<ul class="sp-vids">${vids.map((v,k)=>`<li><button type="button" class="sp-play" data-yt="${ytId(v.u)}" data-u="${esc(v.u)}"><span class="sp-pl">▶</span><span>${esc(v.t||v.u)}</span></button>${k>=nb?`<button type="button" class="sp-x" data-vdel="${k-nb}" aria-label="Убрать ссылку">×</button>`:''}</li>`).join('')}</ul>`:'<p class="sk-none">Своих ссылок пока нет. Добавьте ссылку на ролик: она сохранится на этом устройстве.</p>'}
-        <form class="sp-vform" id="sp-vform"><input name="u" type="url" inputmode="url" placeholder="Ссылка на видео" required aria-label="Ссылка на видео"><input name="t" placeholder="Подпись (необязательно)" maxlength="80" aria-label="Подпись"><button class="btn pri" type="submit">Добавить</button></form>
-      </section>
+      ${vids.length?`<section class="sp-card"><h3>Видео</h3>${`<ul class="sp-vids">${vids.map((v,k)=>`<li><button type="button" class="sp-play" data-yt="${ytId(v.u)}" data-u="${esc(v.u)}"><span class="sp-pl">▶</span><span>${esc(v.t||v.u)}</span></button></li>`).join('')}</ul>`}</section>`:''}
       <section class="sp-card"><h3>Мои заметки</h3><textarea id="sp-note" rows="3" maxlength="1000" placeholder="Что работает у ваших учеников, на что смотреть">${esc(note)}</textarea></section>
       <div class="sp-nav">${prev?`<button type="button" class="btn" data-sk="${prev.i}">← ${esc(prev.n)}</button>`:'<span></span>'}${next?`<button type="button" class="btn" data-sk="${next.i}">${esc(next.n)} →</button>`:'<span></span>'}</div>`;
   }
@@ -2378,12 +2373,6 @@ const LADDER=[
       f.innerHTML='<div class="sp-ratio"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1" title="Видео" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="sp-yt" href="'+u+'" target="_blank" rel="noopener">Открыть на YouTube ↗</a>';
       li.appendChild(f);return}
     const n=e.target.closest('[data-sk]');if(n){go('skillpage',false,{sk:+n.dataset.sk});return}
-    const d=e.target.closest('[data-vdel]');if(d){const all=store('skillVideos'),nm=ALL[curI].n;(all[nm]||[]).splice(+d.dataset.vdel,1);put('skillVideos',all);page(curI)}
-  });
-  sp.addEventListener('submit',e=>{
-    if(e.target.id!=='sp-vform')return;e.preventDefault();
-    const u=safeUrl(e.target.elements.u.value);if(!u){e.target.elements.u.setCustomValidity('Нужна ссылка вида https://…');e.target.elements.u.reportValidity();setTimeout(()=>e.target.elements.u.setCustomValidity(''),2500);return}
-    const all=store('skillVideos'),nm=ALL[curI].n;(all[nm]=all[nm]||[]).push({u,t:e.target.elements.t.value.trim()});put('skillVideos',all);page(curI);
   });
   sp.addEventListener('input',e=>{if(e.target.id!=='sp-note')return;const all=store('skillNotes');all[ALL[curI].n]=e.target.value;if(!e.target.value)delete all[ALL[curI].n];put('skillNotes',all)});
   window.SKILLPAGE={has:i=>!!ALL[i],title:i=>ALL[i].n,sub:i=>ALL[i].sec.n+' · ступень '+ALL[i].st.no,render:page};
