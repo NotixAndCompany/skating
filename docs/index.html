@@ -329,14 +329,15 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 <section class="panel" id="skillsmenu" role="tabpanel" hidden></section>
 <section class="panel" id="refmenu" role="tabpanel" hidden></section>
 
-<!-- ============ КМС / МС ============ -->
-<section class="panel" id="senior" role="tabpanel">
-  <div class="intro">
+<!-- ============ СПРАВКА: как устроены планы ============ -->
+<section class="panel info" id="info-plans" role="tabpanel" hidden>
+  <h2>КМС · МС</h2>
+<div class="info-grp">
     <div class="box">
       <h3>Как устроен цикл между стартами</h3>
       <div class="cycle">
-        <div class="cycle-row"><span class="lbl">Старт через 2 нед.</span><button class="wk" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
-        <div class="cycle-row"><span class="lbl">Старт через 3 нед.</span><button class="wk" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-go="load">Ударная</button><span class="arrow">→</span><button class="wk" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
+        <div class="cycle-row"><span class="lbl">Старт через 2 нед.</span><button class="wk" data-g="senior" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-g="senior" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
+        <div class="cycle-row"><span class="lbl">Старт через 3 нед.</span><button class="wk" data-g="senior" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-g="senior" data-go="load">Ударная</button><span class="arrow">→</span><button class="wk" data-g="senior" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
       </div>
       <ul class="tight" style="margin-top:12px">
         <li>Дни чередуются: <b>Пн КП · Вт ПП · Ср КП · Чт ПП · Пт КП · Сб ПП</b>. Утром — прыжки и элементы программы дня, вечером — прокаты.</li>
@@ -354,19 +355,9 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
       </dl>
     </div>
   </div>
-  <div class="seg" role="group" aria-label="Тип недели" data-group="senior">
-    <button type="button" data-week="after">После старта</button>
-    <button type="button" data-week="load">Ударная</button>
-    <button type="button" data-week="pre">Предстартовая</button>
-  </div>
-  <p class="weeknote" id="note-senior"></p>
-  <div class="legend"><span class="chip r">Прыжки: высокая</span><span class="chip">Прыжки: средняя</span><span class="chip w">Дыхалка</span><span class="chip g">Восстановление</span><span>· полоса сверху — общая нагрузка сессии</span></div>
-  <div class="week" id="week-senior"></div>
-</section>
-
-<!-- ============ 1–2 разряд ============ -->
-<section class="panel" id="junior" role="tabpanel" hidden>
-  <div class="intro">
+  
+  <h2>1–2 разряд</h2>
+<div class="info-grp">
     <div class="box">
       <h3>Чем отличается от КМС и МС</h3>
       <ul class="tight">
@@ -376,8 +367,8 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
         <li>В период скачка роста прыжковый объём снижаем на 20–30%, новые прыжки не разучиваем.</li>
       </ul>
       <div class="cycle" style="margin-top:12px">
-        <div class="cycle-row"><span class="lbl">Старт через 2 нед.</span><button class="wk" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
-        <div class="cycle-row"><span class="lbl">Старт через 3 нед.</span><button class="wk" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-go="load">Ударная</button><span class="arrow">→</span><button class="wk" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
+        <div class="cycle-row"><span class="lbl">Старт через 2 нед.</span><button class="wk" data-g="junior" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-g="junior" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
+        <div class="cycle-row"><span class="lbl">Старт через 3 нед.</span><button class="wk" data-g="junior" data-go="after">После старта</button><span class="arrow">→</span><button class="wk" data-g="junior" data-go="load">Ударная</button><span class="arrow">→</span><button class="wk" data-g="junior" data-go="pre">Предстартовая</button><span class="arrow">→</span><span class="wk start">Старт</span></div>
       </div>
     </div>
     <div class="box">
@@ -389,19 +380,29 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
       </dl>
     </div>
   </div>
-  <div class="seg" role="group" aria-label="Тип недели" data-group="junior">
-    <button type="button" data-week="after">После старта</button>
-    <button type="button" data-week="load">Ударная</button>
-    <button type="button" data-week="pre">Предстартовая</button>
+  
+  <h2>Календарь любителей</h2>
+<div class="info-grp">
+    <div class="box">
+      <h3>Как устроен календарь любителей</h3>
+      <ul class="tight">
+        <li><b>Чт и Вс — одинаковые задания.</b> Новая пара прыжков начинается в четверг, в воскресенье — то же самое ещё раз. Так её получают и четверговые, и воскресные.</li>
+        <li><b>Одна пара — одна неделя.</b> Круг из трёх пар, четвёртая неделя — контрольное занятие месяца.</li>
+        <li><b>Каждый круг — тот же заход, те же усложнения и каскады.</b> Через месяц пара возвращается в том же виде, поэтому видно, кто вырос.</li>
+        <li><b>На каждом занятии</b> 5 минут хорео (кораблики, ласточки и элемент недели) и 5 минут вращений.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Схема занятия, 60 минут</h3>
+      <ul class="blocks" id="cal-template"></ul>
+      <p class="cal-note" style="margin-top:8px">В воскресенье до льда — час ОФП: лестница, туры и имитация прыжков недели на полу, скакалка, кор.</p>
+    </div>
   </div>
-  <p class="weeknote" id="note-junior"></p>
-  <div class="legend"><span class="chip r">Прыжки: высокая</span><span class="chip">Прыжки: средняя</span><span class="chip w">Дыхалка</span><span class="chip g">Восстановление</span></div>
-  <div class="week" id="week-junior"></div>
+  
 </section>
-
-<!-- ============ AMATEURS ============ -->
-<section class="panel" id="amateur" role="tabpanel" hidden>
-  <div class="intro">
+<!-- ============ СПРАВКА: любители ============ -->
+<section class="panel info" id="info-amateur" role="tabpanel" hidden>
+<div class="info-grp">
     <div class="box">
       <h3>Принцип: Чт и Вс — одинаковые задания</h3>
       <ul class="tight">
@@ -424,9 +425,8 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
       </ul>
     </div>
   </div>
-  <div class="week" id="week-amateur"></div>
-
-  <p class="note">Темы по датам — на вкладке «Календарь»: у каждой недели пара прыжков, задания по уровням и план занятия.</p>
+  
+<p class="note">Темы по датам — на вкладке «Календарь»: у каждой недели пара прыжков, задания по уровням и план занятия.</p>
 
   <div class="grid2">
     <div class="box"><h3>Правило 10 попыток: когда усложнять, когда упрощать</h3>
@@ -492,7 +492,92 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
     <div class="step"><p class="lvl">Ступень Б → Серебро</p><h3>Аксель</h3><ul class="tight note"><li>Аксель с места, с подскока, с рукой наверх → 1A</li><li>Каскады с ойлером: 1Lo+1Eu+1S; комбинация 1F+1A</li><li>Вращения от 4 оборотов, со сменой ноги от 6; комбинированное вращение</li><li>Начать прыжок в либелу или в волчок — он понадобится в Золоте</li></ul></div>
     <div class="step"><p class="lvl">Ступень В → Золото</p><h3>Первые двойные</h3><ul class="tight note"><li>2S, 2T, 2Lo на удочке → самостоятельно (2F, 2Lz, 2A в Золоте запрещены)</li><li>CCoSp от 8 оборотов, прыжок во вращение, хореографическое вращение</li><li>Дорожка на весь лёд с корабликом или спиралью, твизлы от 2 оборотов</li><li>Только при стабильном 1A и здоровых голеностопах</li></ul></div>
   </div>
+
 </section>
+<!-- ============ СПРАВКА: навыки и база ============ -->
+<section class="panel info" id="info-skills" role="tabpanel" hidden>
+  <h2>Лестница навыков</h2>
+<div class="info-grp">
+    <div class="box">
+      <h3>Как устроена лестница</h3>
+      <ul class="tight">
+        <li><b>Разделы</b> идут по категориям: Новичок → Пре-бронза → Бронза → Серебро → Золото → разряды.</li>
+        <li><b>Ступень</b> — 2–7 базовых элементов, которые нужно освоить на этом уровне. Это база, её проходят все.</li>
+        <li>Нажмите на элемент: внутри — упражнения из вашей базы, разложенные на <b>проще</b> (если не получается), <b>в самый раз</b> и <b>сложнее</b> (если уже стабильно).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Что проверить</h3>
+      <ul class="tight">
+        <li>Порядок ступеней и состав элементов — черновик, его нужно поправить под ваш опыт.</li>
+        <li>Внизу раздела «Тройные» — упражнения базы, которые пока ни к одному элементу не привязаны.</li>
+      </ul>
+    </div>
+  </div>
+  
+  <h2>База упражнений</h2>
+<div class="info-grp">
+    <div class="box">
+      <h3>Как устроена база</h3>
+      <dl class="kv">
+        <dt><span class="ty ty-SK">Скольжение</span></dt><dd>Раскатка, шаги, повороты и их связки</dd>
+        <dt><span class="ty ty-RS">Распрыжка</span></dt><dd>Разогрев перед прыжками, не привязан к одному прыжку: цако, перескоки, туры</dd>
+        <dt><span class="ty ty-PD">Подводящее</span></dt><dd>Учит конкретный прыжок, но ещё не сам прыжок: Лутц в шпагате → Lz</dd>
+        <dt><span class="ty ty-JP">Заход</span></dt><dd>Как подъехать к прыжку: с подсечек, с перебежки, с тройки, через перескок — цако — ойлер, с шагов и поворотов</dd>
+        <dt><span class="ty ty-US">Каскады и серии</span></dt><dd>Каскады по второму прыжку (Тулуп, Риттбергер, Сальхов и Флип через ойлер), комбинации с Акселем, серии</dd>
+        <dt><span class="ty ty-SP">Вращение</span></dt><dd>Вращения и заходы в них</dd>
+      </dl>
+      <p class="note" style="margin-top:10px"><b>Уровни.</b> 1 — новички (Новичок, Пре-бронза). 2 — база (Бронза, Серебро: одинарные и 1A, вращения в одной позиции). 3 — продвинутые (Золото и разрядники: двойные, сложные повороты, вращения со сменой ноги, сложные заходы).</p>
+    </div>
+    <div class="box">
+      <h3>Что сделано и что проверить</h3>
+      <div class="stat" id="base-stat"></div>
+      <ul class="tight" style="margin-top:10px">
+        <li><b>Группа — это упражнение, строки внутри — его варианты.</b> Например, группа «Тройки»: вперёд, назад, с перебежкой, с перетяжкой. У каждого варианта свой уровень и своя оценка.</li>
+        <li>Мелкие различия (руки, направление, скорость) записаны чипами «Варианты» внутри строки.</li>
+        <li>Настоящие дубли склеены: змейка и перетяжка — одно упражнение, «Крюк или выкрюк с перетяжкой» теперь «Крюки через перетяжку».</li>
+        <li>Поиск находит упражнение и по старым названиям из Notion, даже если карточка теперь называется иначе.</li>
+        <li><b>Уточнить</b> — названия, которые я не смог понять однозначно. Включите «Только с пометкой», чтобы пройтись по ним.</li>
+        <li>Пустые записи и заголовки без упражнений («По большому кругу», «По маленькому кругу») убраны.</li>
+      </ul>
+    </div>
+  </div>
+
+  
+</section>
+
+<!-- ============ КМС / МС ============ -->
+<section class="panel" id="senior" role="tabpanel">
+  <button type="button" class="linkbtn help-link" data-go-panel="info-plans">Как это устроено →</button>
+  <div class="seg" role="group" aria-label="Тип недели" data-group="senior">
+    <button type="button" data-week="after">После старта</button>
+    <button type="button" data-week="load">Ударная</button>
+    <button type="button" data-week="pre">Предстартовая</button>
+  </div>
+  <p class="weeknote" id="note-senior"></p>
+  <div class="legend"><span class="chip r">Прыжки: высокая</span><span class="chip">Прыжки: средняя</span><span class="chip w">Дыхалка</span><span class="chip g">Восстановление</span><span>· полоса сверху — общая нагрузка сессии</span></div>
+  <div class="week" id="week-senior"></div>
+</section>
+
+<!-- ============ 1–2 разряд ============ -->
+<section class="panel" id="junior" role="tabpanel" hidden>
+  <button type="button" class="linkbtn help-link" data-go-panel="info-plans">Как это устроено →</button>
+  <div class="seg" role="group" aria-label="Тип недели" data-group="junior">
+    <button type="button" data-week="after">После старта</button>
+    <button type="button" data-week="load">Ударная</button>
+    <button type="button" data-week="pre">Предстартовая</button>
+  </div>
+  <p class="weeknote" id="note-junior"></p>
+  <div class="legend"><span class="chip r">Прыжки: высокая</span><span class="chip">Прыжки: средняя</span><span class="chip w">Дыхалка</span><span class="chip g">Восстановление</span></div>
+  <div class="week" id="week-junior"></div>
+</section>
+
+<!-- ============ AMATEURS ============ -->
+<section class="panel" id="amateur" role="tabpanel" hidden>
+  <button type="button" class="linkbtn help-link" data-go-panel="info-amateur">Как это устроено →</button>
+  <div class="week" id="week-amateur"></div>
+
+  </section>
 
 <!-- ============ CALENDAR ============ -->
 <style>
@@ -517,45 +602,14 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 @media (max-width:640px){.cal-levels{grid-template-columns:1fr}}
 </style>
 <section class="panel" id="calendar" role="tabpanel" hidden>
-  <div class="intro">
-    <div class="box">
-      <h3>Как устроен календарь любителей</h3>
-      <ul class="tight">
-        <li><b>Чт и Вс — одинаковые задания.</b> Новая пара прыжков начинается в четверг, в воскресенье — то же самое ещё раз. Так её получают и четверговые, и воскресные.</li>
-        <li><b>Одна пара — одна неделя.</b> Круг из трёх пар, четвёртая неделя — контрольное занятие месяца.</li>
-        <li><b>Каждый круг — тот же заход, те же усложнения и каскады.</b> Через месяц пара возвращается в том же виде, поэтому видно, кто вырос.</li>
-        <li><b>На каждом занятии</b> 5 минут хорео (кораблики, ласточки и элемент недели) и 5 минут вращений.</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Схема занятия, 60 минут</h3>
-      <ul class="blocks" id="cal-template"></ul>
-      <p class="cal-note" style="margin-top:8px">В воскресенье до льда — час ОФП: лестница, туры и имитация прыжков недели на полу, скакалка, кор.</p>
-    </div>
-  </div>
+  <button type="button" class="linkbtn help-link" data-go-panel="info-plans">Как это устроено →</button>
   <div class="pair-legend" id="cal-legend"></div>
   <div id="cal-list" style="display:grid;gap:18px"></div>
 </section>
 
 <!-- ============ НАВЫКИ: лестница ступеней ============ -->
 <section class="panel" id="skills" role="tabpanel" hidden>
-  <div class="intro">
-    <div class="box">
-      <h3>Как устроена лестница</h3>
-      <ul class="tight">
-        <li><b>Разделы</b> идут по категориям: Новичок → Пре-бронза → Бронза → Серебро → Золото → разряды.</li>
-        <li><b>Ступень</b> — 2–7 базовых элементов, которые нужно освоить на этом уровне. Это база, её проходят все.</li>
-        <li>Нажмите на элемент: внутри — упражнения из вашей базы, разложенные на <b>проще</b> (если не получается), <b>в самый раз</b> и <b>сложнее</b> (если уже стабильно).</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Что проверить</h3>
-      <ul class="tight">
-        <li>Порядок ступеней и состав элементов — черновик, его нужно поправить под ваш опыт.</li>
-        <li>Внизу раздела «Тройные» — упражнения базы, которые пока ни к одному элементу не привязаны.</li>
-      </ul>
-    </div>
-  </div>
+  <button type="button" class="linkbtn help-link" data-go-panel="info-skills">Как это устроено →</button>
   <div class="lad-nav" id="lad-nav" role="group" aria-label="Раздел"></div>
   <div id="lad-body" class="lad-body"></div>
 </section>
@@ -778,33 +832,7 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 @media (max-width:640px){.chain-cols{grid-template-columns:1fr}.filters .chk{grid-column:1/-1}}
 </style>
 <section class="panel" id="base" role="tabpanel" hidden>
-  <div class="intro">
-    <div class="box">
-      <h3>Как устроена база</h3>
-      <dl class="kv">
-        <dt><span class="ty ty-SK">Скольжение</span></dt><dd>Раскатка, шаги, повороты и их связки</dd>
-        <dt><span class="ty ty-RS">Распрыжка</span></dt><dd>Разогрев перед прыжками, не привязан к одному прыжку: цако, перескоки, туры</dd>
-        <dt><span class="ty ty-PD">Подводящее</span></dt><dd>Учит конкретный прыжок, но ещё не сам прыжок: Лутц в шпагате → Lz</dd>
-        <dt><span class="ty ty-JP">Заход</span></dt><dd>Как подъехать к прыжку: с подсечек, с перебежки, с тройки, через перескок — цако — ойлер, с шагов и поворотов</dd>
-        <dt><span class="ty ty-US">Каскады и серии</span></dt><dd>Каскады по второму прыжку (Тулуп, Риттбергер, Сальхов и Флип через ойлер), комбинации с Акселем, серии</dd>
-        <dt><span class="ty ty-SP">Вращение</span></dt><dd>Вращения и заходы в них</dd>
-      </dl>
-      <p class="note" style="margin-top:10px"><b>Уровни.</b> 1 — новички (Новичок, Пре-бронза). 2 — база (Бронза, Серебро: одинарные и 1A, вращения в одной позиции). 3 — продвинутые (Золото и разрядники: двойные, сложные повороты, вращения со сменой ноги, сложные заходы).</p>
-    </div>
-    <div class="box">
-      <h3>Что сделано и что проверить</h3>
-      <div class="stat" id="base-stat"></div>
-      <ul class="tight" style="margin-top:10px">
-        <li><b>Группа — это упражнение, строки внутри — его варианты.</b> Например, группа «Тройки»: вперёд, назад, с перебежкой, с перетяжкой. У каждого варианта свой уровень и своя оценка.</li>
-        <li>Мелкие различия (руки, направление, скорость) записаны чипами «Варианты» внутри строки.</li>
-        <li>Настоящие дубли склеены: змейка и перетяжка — одно упражнение, «Крюк или выкрюк с перетяжкой» теперь «Крюки через перетяжку».</li>
-        <li>Поиск находит упражнение и по старым названиям из Notion, даже если карточка теперь называется иначе.</li>
-        <li><b>Уточнить</b> — названия, которые я не смог понять однозначно. Включите «Только с пометкой», чтобы пройтись по ним.</li>
-        <li>Пустые записи и заголовки без упражнений («По большому кругу», «По маленькому кругу») убраны.</li>
-      </ul>
-    </div>
-  </div>
-
+  <button type="button" class="linkbtn help-link" data-go-panel="info-skills">Как это устроено →</button>
   <div class="viewseg" role="group" aria-label="Вид">
     <button type="button" data-view="list" aria-pressed="true">Список</button>
     <button type="button" data-view="chains" aria-pressed="false">По прыжкам</button>
@@ -950,6 +978,11 @@ h3{font-size:15px}
 }
 @media (min-width:641px){.dock button{font-size:12px}}
 
+.help-link{display:block;margin:-4px 0 10px;padding:6px 0;font-size:13.5px}
+.info{display:grid;gap:12px}
+.info>h2{margin-top:14px;font-size:18px}
+.info>h2:first-child{margin-top:0}
+.info-grp{display:grid;gap:10px}
 /* «Сегодня» */
 .home{display:grid;gap:14px}
 .hcard{background:var(--surface);border-radius:22px;padding:18px;display:grid;gap:14px;border-left:5px solid var(--gc)}
@@ -1263,7 +1296,7 @@ function setWeek(g,w){
   try{localStorage.setItem('weeks',JSON.stringify(weekState))}catch(e){}
 }
 document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWeek(seg.dataset.group,b.dataset.week)}));
-document.querySelectorAll('.wk[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.closest('.panel').id;setWeek(g,b.dataset.go);document.querySelector(`.seg[data-group="${g}"]`).scrollIntoView({behavior:'smooth',block:'start'})}));
+document.querySelectorAll('.wk[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g||b.closest('.panel').id;setWeek(g,b.dataset.go);go(g);document.querySelector(`.seg[data-group="${g}"]`).scrollIntoView({behavior:'smooth',block:'start'})}));
 setWeek('senior',weekState.senior);setWeek('junior',weekState.junior);
 renderDays(document.getElementById('week-amateur'),amateur);
 
@@ -2159,7 +2192,7 @@ function labelTables(root=document){
 }
 labelTables();
 new MutationObserver(()=>labelTables()).observe(document.getElementById('rows'),{childList:true});
-document.querySelectorAll('.intro .box').forEach(box=>{
+document.querySelectorAll('.intro .box,.info .box').forEach(box=>{
   const h=box.querySelector('h3');if(!h)return;
   h.classList.add('fold-h');h.insertAdjacentHTML('beforeend','<span class="chev" aria-hidden="true">⌄</span>');
   h.setAttribute('tabindex','0');h.setAttribute('role','button');
@@ -2258,7 +2291,10 @@ const SCREENS={
   roster:{tab:'roster',title:'Ученики',sub:'Кто какие элементы освоил'},
   refmenu:{tab:'ref',title:'Справка'},
   reqs:{tab:'ref',title:'Требования 26/27',parent:'refmenu'},
-  norms:{tab:'ref',title:'Нормы и методика',parent:'refmenu'}
+  norms:{tab:'ref',title:'Нормы и методика',parent:'refmenu'},
+  'info-plans':{tab:'ref',title:'Как устроены планы',parent:'refmenu'},
+  'info-amateur':{tab:'ref',title:'Любители: правила',parent:'refmenu'},
+  'info-skills':{tab:'ref',title:'Навыки и база',parent:'refmenu'}
 };
 const row=(id,t,sub,color,ic,view)=>`<button type="button" class="mrow" data-go-panel="${id}"${view?` data-view="${view}"`:''} style="--c:${color}"><span class="mi">${ico(ic)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true">${SVGI.go}</svg></button>`;
 const MENUS={
@@ -2274,9 +2310,13 @@ const MENUS={
     row('base','База упражнений','Поиск, оценки и группы упражнений','var(--warn)','grid')+
     row('base','Схемы следа','Повороты и прыжки на льду','var(--ok)','trace','tr')
   }</div>`,
-  refmenu:()=>`<div class="mlist">${
+  refmenu:()=>`<div class="mhead">Справочники</div><div class="mlist">${
     row('reqs','Требования 26/27','ISU, БСК, техтребования для любителей','var(--accent)','check')+
     row('norms','Нормы и методика','Нагрузка, совместимость занятий, 10 попыток','var(--warn)','chart')
+  }</div><div class="mhead">Пояснения</div><div class="mlist">${
+    row('info-plans','Как устроены планы','КМС · МС, 1–2 разряд, календарь','var(--accent)','plans')+
+    row('info-amateur','Любители: правила','10 попыток, категории, лестница элементов','var(--ok)','star')+
+    row('info-skills','Навыки и база','Как устроены лестница и база упражнений','var(--warn)','skills')
   }</div>`
 };
 let curScreen='home';
@@ -2294,7 +2334,7 @@ function show(id){
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
   if(id==='home')renderHome();
   if(MENUS[id])document.getElementById(id).innerHTML=MENUS[id]();
-  const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=!['refmenu','reqs','norms'].includes(id);
+  const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=!['refmenu','reqs','norms','info-plans','info-amateur','info-skills'].includes(id);
 }
 function go(id,replace){
   if(!SCREENS[id])id='home';
