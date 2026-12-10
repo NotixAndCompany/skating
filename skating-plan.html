@@ -909,7 +909,7 @@ h3{font-size:15px}
 .box{padding:16px 18px}
 
 /* верхняя панель */
-.topbar{position:fixed;inset:0 0 auto 0;z-index:30;padding-top:var(--sat);background:rgba(13,19,24,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar{position:fixed;inset:0 0 auto 0;z-index:30;padding-top:var(--sat);background:#0f161c;border-bottom:1px solid var(--line)}
 .tb-in{width:100%;box-sizing:border-box;height:var(--navh);max-width:760px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:0 12px}
 .tb-back{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;margin-left:-8px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent)}
 .tb-back[hidden]{display:none}
@@ -924,7 +924,7 @@ h3{font-size:15px}
 .wrap{max-width:760px;margin:0 auto;padding:calc(var(--navh) + var(--sat) + 14px) 16px calc(var(--dockh) + var(--sab) + 28px)}
 
 /* нижняя панель разделов; на компьютере — полоса слева */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;padding:6px 8px calc(6px + var(--sab));background:rgba(23,32,41,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;padding:6px 8px calc(6px + var(--sab));background:#141d25;border-top:1px solid var(--line)}
 .dock button{all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 2px;color:var(--muted);font:600 11.5px var(--f-body)}
 .dock .pill{display:grid;place-items:center;width:58px;height:30px;border-radius:15px;transition:background .15s,color .15s}
 .dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -938,6 +938,10 @@ h3{font-size:15px}
   .dock button{flex:none;padding:6px 2px}
 }
 
+.dock .dgrp button{font-size:10.5px}
+.dock .dgrp{flex:2;display:flex;background:#1b2631;border-radius:20px;padding:3px 2px}
+@media (max-width:640px){.dock .pill{width:46px}.dock button{font-size:11px}}
+@media (min-width:900px){.dock .dgrp{flex:none;flex-direction:column;border-radius:22px;padding:4px 2px;gap:4px}}
 /* экраны */
 @media (prefers-reduced-motion:no-preference){.panel:not([hidden]){animation:scr .2s ease-out}}
 @keyframes scr{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1039,7 +1043,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .hcard-ttl{display:flex;align-items:center;gap:10px;min-width:0}
 .mi.sm{width:34px;height:34px;border-radius:11px}
 .mi.sm svg{width:18px;height:18px}
-.hcard{box-shadow:0 8px 24px -14px rgba(0,0,0,.7)}
+
 .hcard-h h2{display:flex;gap:8px}
 
 /* кольцо таймера */
@@ -1054,21 +1058,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .confetti{position:fixed;left:50%;top:38%;width:9px;height:15px;border-radius:2px;pointer-events:none;opacity:0;z-index:60;animation:conf 1.7s cubic-bezier(.15,.7,.3,1) forwards}
 
 @media (prefers-reduced-motion:no-preference){
-  .hero-art .trace{stroke-dasharray:100;animation:draw 5s linear infinite}
-  .home>*,.mlist>.mrow,.mlist,.week>.day,.mhead{animation:up .4s cubic-bezier(.2,.7,.3,1) both}
-  .home>:nth-child(2),.mlist>.mrow:nth-child(2){animation-delay:.06s}
-  .home>:nth-child(3),.mlist>.mrow:nth-child(3){animation-delay:.12s}
-  .home>:nth-child(4),.mlist>.mrow:nth-child(4){animation-delay:.18s}
-  .mlist+.mhead,.mhead+.mlist{animation-delay:.2s}
-  .week>.day:nth-child(2){animation-delay:.05s}.week>.day:nth-child(3){animation-delay:.1s}.week>.day:nth-child(n+4){animation-delay:.15s}
+  .hero-art .trace{stroke-dasharray:100;animation:draw 5s linear 2}
+  .home>*{animation:up .3s cubic-bezier(.2,.7,.3,1) both}
+  .home>:nth-child(2){animation-delay:.06s}
+  .home>:nth-child(3){animation-delay:.12s}
+  .home>:nth-child(4){animation-delay:.18s}
   .tb-t.sw{animation:ttl .28s ease-out}
   .dock button[aria-current="page"] .pill{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
   .dock button[aria-current="page"] svg{animation:bob .4s ease-out}
   .mrow,.runbtn,.seg button,.daypick button,.btn,.linkbtn,.tb-back,.run-ctl button,.dock .pill{transition:transform .12s ease,background .15s}
   .mrow:active,.runbtn:active,.seg button:active,.daypick button:active,.btn:active,.run-ctl button:active{transform:scale(.97)}
   .dock button:active .pill{transform:scale(.88)}
-  .runbtn.big:not(:active){animation:glow 2.8s ease-in-out infinite}
-  .run:not(.paused):not(.finished) .run-dial .fg{animation:breathe 2s ease-in-out infinite}
   .run.finished .run-clock{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
   @media (hover:hover){
     .hcard,.session{transition:transform .18s,box-shadow .18s}
@@ -1197,11 +1197,11 @@ const runBtn=(name,blocks,label='▶ Провести занятие',cls='',pro
    Профиль задаёт характер дня: какой должна быть раскатка, распрыжка и подводящие. Пул — упражнения базы (по id), которые для этого подходят.
    Это заготовка: пулы тренер поправит под себя (id берутся из базы упражнений). Профиль определяется по меткам занятия (profOf). */
 const PROFILES={
-  prog:{n:'Прокатный день',c:'var(--red)',
+  prog:{n:'Прокатная тренировка',c:'var(--red)',
     tempo:'Раскатка быстрая, в темпе, из лёгких упражнений. Силы нужны на программу.',
     skip:'Сложные и медленные упражнения, долгая распрыжка, большие каскады.',
     pool:{warm:['bystrye-perebezhki','perebezhka-po-zmeyke','perebezhka-po-vosmerke','troyki-vpered-po-bolshomu-krugu','mouhoki'],rasp:['cako','pereskoki','podprygivaniya','tury'],lead:[]}},
-  jump:{n:'Прыжковый день',c:'var(--warn)',
+  jump:{n:'Прыжковая тренировка',c:'var(--warn)',
     tempo:'Распрыжка нарастает от лёгких прыжков к рабочим. Каскады — в основной части, не в распрыжке.',
     skip:'Лишний объём до рабочих прыжков: ноги должны остаться свежими.',
     pool:{warm:['perebezhka-vpered','perebezhka-nazad','troyki-vpered-po-bolshomu-krugu','mouhoki'],rasp:['tvizly-na-pryzhki','pyanyy-shag-pereskok-zubchiki','obratnyy-vint-rittberger','bystrye-malenkie-troyki','zmeyka-s-pryzhkami'],lead:[]}},
@@ -1209,7 +1209,7 @@ const PROFILES={
     tempo:'Раскатка спокойнее: внимание на ребро, чистоту и повороты. Темп набираем к середине.',
     skip:'Быстрые прыжковые заходы и тяжёлые каскады.',
     pool:{warm:['dugi','zmeyka-na-odnoy-noge','krossroll','skrestnyy-shag','konkobezhnye-tolchki'],rasp:['cako','podprygivaniya'],lead:[]}},
-  rec:{n:'Лёгкий день',c:'var(--ok)',
+  rec:{n:'Лёгкая тренировка',c:'var(--ok)',
     tempo:'Спокойное катание и растяжка. Прыжки и скорость не нагружаем.',
     skip:'Прыжки, каскады, интервалы.',
     pool:{warm:['dugi','perebezhka-vpered','skrestnyy-shag'],rasp:['podprygivaniya'],lead:[]}},
@@ -2743,7 +2743,7 @@ function renderHome(still){
   const title=isNowDay?hello:wdn[0].toUpperCase()+wdn.slice(1)+', '+selDate.getDate()+' '+MONTHS_G[selDate.getMonth()];
   const lead=cnt?(isNowDay?'Сегодня ':'')+cnt+' '+word+' на льду':(isNowDay?'Сегодня льда нет':'В этот день льда нет');
   const dots=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((x,i)=>{const dt=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i-ti).getDate();return `<button type="button" data-hd="${i}" class="${i===ti?'now':''}${i<ti?' past':''}" aria-pressed="${i===homeIdx}" aria-label="${x}, ${dt}">${x}<small>${dt}</small></button>`}).join('');
-  const hero=`<section class="hero"><svg class="hero-art" viewBox="0 0 340 150" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#7ea2ff" stop-opacity="0"/><stop offset=".55" stop-color="#7ea2ff"/><stop offset="1" stop-color="#5fd0a0"/></linearGradient></defs><g transform="translate(0,30)"><path class="trace" pathLength="100" d="${P}"/><circle r="4.5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.7;1" path="${P}"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="5s" repeatCount="indefinite"/></circle></g></svg><div class="hero-t"><b>${title}</b><span>${lead}</span></div><div class="weekdots" role="group" aria-label="День недели">${dots}</div></section>`;
+  const hero=`<section class="hero"><svg class="hero-art" viewBox="0 0 340 150" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#7ea2ff" stop-opacity="0"/><stop offset=".55" stop-color="#7ea2ff"/><stop offset="1" stop-color="#5fd0a0"/></linearGradient></defs><g transform="translate(0,30)"><path class="trace" pathLength="100" d="${P}"/><circle r="4.5" fill="#fff"><animateMotion dur="5s" repeatCount="2" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.7;1" path="${P}"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="5s" repeatCount="2"/></circle></g></svg><div class="hero-t"><b>${title}</b><span>${lead}</span></div><div class="weekdots" role="group" aria-label="День недели">${dots}</div></section>`;
   el.innerHTML=hero+cards;
 }
 
@@ -2775,7 +2775,8 @@ const SVGI={
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
 const TABS=[
   {k:'home',n:'Сегодня',root:'home'},
-  {k:'plans',n:'Планы',root:'plansmenu'},
+  {k:'plans',n:'Планы',root:'plansmenu',g:1},
+  {k:'calendar',n:'Календарь',root:'calendar',g:1},
   {k:'skills',n:'Навыки',root:'skills'},
   {k:'roster',n:'Ученики',root:'roster'},
   {k:'ref',n:'Справка',root:'refmenu'}
@@ -2786,7 +2787,7 @@ const SCREENS={
   senior:{tab:'plans',title:'КМС · МС',parent:'plansmenu'},
   junior:{tab:'plans',title:'1–2 разряд',parent:'plansmenu'},
   amateur:{tab:'plans',title:'Любители',parent:'plansmenu'},
-  calendar:{tab:'plans',title:'Календарь любителей',parent:'plansmenu'},
+  calendar:{tab:'calendar',title:'Календарь любителей'},
   skills:{tab:'skills',title:'Навыки'},
   skillpage:{tab:'skills',title:'Элемент',parent:'skills'},
   base:{tab:'skills',title:'База упражнений',parent:'skills'},
@@ -2805,8 +2806,6 @@ const MENUS={
     row('senior','КМС · МС',`8 человек · ${WEEKN[weekState.senior].toLowerCase()}`,'var(--accent)','star')+
     row('junior','1–2 разряд',`8 человек · ${WEEKN[weekState.junior].toLowerCase()}`,'var(--warn)','star')+
     row('amateur','Любители','Чт и Вс · одинаковые задания','var(--ok)','star')
-  }</div><div class="mhead">Расписание</div><div class="mlist">${
-    row('calendar','Календарь любителей','Пары прыжков по неделям на 3 месяца','var(--ok)','cal')
   }</div>`,
   refmenu:()=>`<div class="mhead">Справочники</div><div class="mlist">${
     row('reqs','Требования 26/27','ISU, БСК, техтребования для любителей','var(--accent)','check')+
@@ -2820,7 +2819,8 @@ const MENUS={
 };
 let curScreen='home',curSk=null;
 const dockEl=document.getElementById('dock'),backEl=document.getElementById('back');
-dockEl.innerHTML=TABS.map(t=>`<button type="button" data-tab="${t.k}"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[t.k]}</svg></span><span>${t.n}</span></button>`).join('');
+{const dbtn=t=>`<button type="button" data-tab="${t.k}"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[t.k]}</svg></span><span>${t.n}</span></button>`;
+  dockEl.innerHTML=TABS.map(t=>t.g?(t.k==='plans'?`<div class="dgrp">${dbtn(t)}`:`${dbtn(t)}</div>`):dbtn(t)).join('')}
 function show(id){
   if(id==='skillpage'&&!(window.SKILLPAGE&&SKILLPAGE.has(curSk)))id='skills';
   const sc=SCREENS[id]||(id='home',SCREENS.home);

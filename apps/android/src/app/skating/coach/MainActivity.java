@@ -43,6 +43,23 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
 
+        // Частота экрана: просим самый высокий режим (90/120 Гц) при том же разрешении, иначе WebView часто остаётся на 60
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode cur = d.getMode();
+            int best = cur.getModeId();
+            float bf = cur.getRefreshRate();
+            for (android.view.Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight() && m.getRefreshRate() > bf) {
+                    bf = m.getRefreshRate();
+                    best = m.getModeId();
+                }
+            }
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best;
+            getWindow().setAttributes(lp);
+        }
+
         web = new WebView(this);
         web.setBackgroundColor(BG);
         setContentView(web);
