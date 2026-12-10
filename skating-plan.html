@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: одна колонка-«борт», вкладки по группам; внутри — переключатель типа недели и сетка карточек-сессий, на телефоне в столбик */
 :root{
@@ -308,24 +308,22 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 </style>
 
 <div class="wrap">
-<header>
-  <div class="toprow"><p class="codes">T · S · Lo · F · Lz · A — сезон 2026/27 · лёд 60 мин</p></div>
-  <h1>Тренировочная неделя на льду</h1>
-  <p class="lede">Три группы: КМС и МС, 1–2 спортивный разряд, любители. Соревновательный период со стартами раз в 2–3 недели. КП и ПП чередуются по дням. В основе — требования ISU и БСК 2026/27, учебник под редакцией А. Н. Мишина и исследования по нагрузке.</p>
-  <div class="rinkline" aria-hidden="true"></div>
+<nav class="dock" id="dock" aria-label="Разделы"></nav>
+<header class="appbar">
+  <h1 id="sec-title">Сегодня</h1>
+  <p id="sec-sub"></p>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Разделы">
-  <button class="tab" role="tab" data-tab="senior" id="t-senior">КМС · МС</button>
-  <button class="tab" role="tab" data-tab="junior" id="t-junior">1–2 разряд</button>
-  <button class="tab" role="tab" data-tab="amateur" id="t-amateur">Любители</button>
-  <button class="tab" role="tab" data-tab="calendar" id="t-calendar">Календарь</button>
-  <button class="tab" role="tab" data-tab="roster" id="t-roster">Ученики</button>
-  <button class="tab" role="tab" data-tab="reqs" id="t-reqs">Требования 26/27</button>
-  <button class="tab" role="tab" data-tab="norms" id="t-norms">Нормы и методика</button>
-  <button class="tab" role="tab" data-tab="skills" id="t-skills">Навыки</button>
-  <button class="tab" role="tab" data-tab="base" id="t-base">База упражнений</button>
-</nav>
+<nav class="tabs" id="subnav" role="tablist" aria-label="Вкладки раздела" hidden></nav>
+
+<!-- ============ СЕГОДНЯ ============ -->
+<section class="panel" id="home" role="tabpanel">
+  <div class="home" id="home-body"></div>
+  <details class="home-about">
+    <summary>О странице</summary>
+    <p>Три группы: КМС и МС, 1–2 спортивный разряд, любители. Соревновательный период со стартами раз в 2–3 недели, КП и ПП чередуются по дням. В основе — требования ISU и БСК 2026/27, учебник под редакцией А. Н. Мишина и исследования по нагрузке.</p>
+  </details>
+</section>
 
 <!-- ============ КМС / МС ============ -->
 <section class="panel" id="senior" role="tabpanel">
@@ -858,6 +856,87 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 </div>
 </div>
 
+<style>
+/* ---------- оформление «приложение»: меньше шума, больше воздуха ---------- */
+:root{--f-display:var(--f-body);--f-mono:var(--f-body);--surface:#172029;--line:#26333d}
+body{font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+h1,h2,h3{letter-spacing:0;font-weight:700}
+h2{font-size:20px}
+h3{font-size:15px}
+.legend,.codes,.rinkline,.lede{display:none}
+.box,.session,.stp,.step,.mx-wrap,.tbl-wrap{border-color:transparent}
+.box,.session,.stp,.step{border-radius:16px}
+.session{border-top-color:var(--load)}
+.session.off{border-top-color:var(--line);border-color:var(--line)}
+.box{padding:16px 18px}
+.wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+
+/* шапка раздела */
+.appbar{margin:2px 0 14px}
+.appbar h1{font-size:28px;line-height:1.15}
+.appbar p{color:var(--muted);margin-top:4px;font-size:15px}
+
+/* нижняя панель разделов; на компьютере — полоса сверху */
+.dock{display:flex;gap:6px;background:var(--surface);z-index:20}
+.dock button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font:600 14px var(--f-body);border-radius:12px;min-width:0}
+.dock button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dock button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.dock button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (min-width:641px){
+  .dock{position:sticky;top:env(safe-area-inset-top,0px);margin:0 0 20px;padding:6px;border-radius:18px}
+  .dock button{padding:10px 18px}
+  nav.tabs{position:static}
+}
+@media (max-width:640px){
+  .dock{position:fixed;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-radius:0;gap:2px}
+  .dock button{flex:1;flex-direction:column;gap:3px;padding:7px 2px 6px;font-size:11.5px}
+  .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .appbar h1{font-size:24px}
+}
+
+/* вкладки внутри раздела */
+nav.tabs{border-bottom:0;margin-bottom:16px;padding-block:6px;gap:8px}
+.tab{padding:9px 16px;font-size:14px;background:transparent}
+.tab[aria-selected="true"]{background:var(--accent);color:#0d1318;border-color:var(--accent)}
+
+/* пояснения свёрнуты на любом экране */
+.intro{grid-template-columns:1fr;gap:10px}
+.fold-h{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0!important;min-height:28px}
+.fold-h .chev{display:inline-block;transition:transform .2s;color:var(--muted)}
+.box:not(.fold) .fold-h{margin-bottom:10px!important}
+.box:not(.fold) .fold-h .chev{transform:rotate(180deg)}
+.box.fold > :not(.fold-h){display:none}
+.box.fold{padding-block:12px}
+
+/* «Сегодня» */
+.home{display:grid;gap:16px;max-width:760px}
+.hcard{background:var(--surface);border-radius:20px;padding:18px;display:grid;gap:14px;border-left:5px solid var(--gc)}
+.hcard-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.hcard-h h2{font-size:19px}
+.hcard-sub{color:var(--muted);font-size:14px}
+.hcard-wk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font:600 14px var(--f-body);padding:2px 0}
+.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.hrow{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--bg)}
+.hrow-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.hrow-t{min-width:0}
+.hrow-t b{display:block;font-size:16px;line-height:1.3}
+.hrow-t span{font-size:13.5px;color:var(--muted)}
+.hrow.off,.hrow.comp{font-size:15px;color:var(--muted)}
+.hrow.comp{background:var(--red-soft);color:var(--ink)}
+.runbtn.big{padding:12px 20px;font-size:15px;background:var(--accent);color:#0d1318;border-color:var(--accent);white-space:nowrap;flex:none}
+.hrow details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;list-style:none}
+.hrow details summary::-webkit-details-marker{display:none}
+.hrow details[open] summary{margin-bottom:8px}
+.home-about{color:var(--muted);font-size:14px}
+.home-about summary{cursor:pointer;font-weight:600}
+.home-about p{margin-top:8px;max-width:68ch}
+@media (max-width:420px){
+  .hrow-top{flex-direction:column;align-items:stretch}
+  .runbtn.big{width:100%;padding:14px}
+}
+</style>
+
 <div class="run" id="run" hidden role="dialog" aria-modal="true" aria-labelledby="run-title">
   <div class="run-top"><span class="run-title" id="run-title"></span><button type="button" class="run-x" id="run-close">Закрыть</button></div>
   <div class="run-main">
@@ -880,7 +959,7 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 /* ---------- занятия, которые можно провести с таймером ---------- */
 const SESS=[];
 const reg=(name,blocks)=>{SESS.push({name,blocks});return SESS.length-1};
-const runBtn=(name,blocks)=>`<button type="button" class="runbtn" data-run="${reg(name,blocks)}">▶ Провести занятие</button>`;
+const runBtn=(name,blocks,label='▶ Провести занятие',cls='')=>`<button type="button" class="runbtn${cls?' '+cls:''}" data-run="${reg(name,blocks)}">${label}</button>`;
 
 /* ---------- недельные планы ---------- */
 const LOAD={hi:'var(--red)',mid:'var(--accent)',lo:'var(--ok)'};
@@ -1965,25 +2044,104 @@ function labelTables(root=document){
 }
 labelTables();
 new MutationObserver(()=>labelTables()).observe(document.getElementById('rows'),{childList:true});
-const mqPhone=matchMedia('(max-width:640px)');
 document.querySelectorAll('.intro .box').forEach(box=>{
   const h=box.querySelector('h3');if(!h)return;
   h.classList.add('fold-h');h.insertAdjacentHTML('beforeend','<span class="chev" aria-hidden="true">⌄</span>');
-  h.setAttribute('tabindex','0');
-  const sync=()=>{if(mqPhone.matches){h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!box.classList.contains('fold')))}else{h.removeAttribute('role');h.removeAttribute('aria-expanded')}};
-  const toggle=()=>{if(!mqPhone.matches)return;box.classList.toggle('fold');sync()};
+  h.setAttribute('tabindex','0');h.setAttribute('role','button');
+  const sync=()=>h.setAttribute('aria-expanded',String(!box.classList.contains('fold')));
+  const toggle=()=>{box.classList.toggle('fold');sync()};
   h.addEventListener('click',toggle);
   h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
-  box.classList.add('fold');sync();mqPhone.addEventListener('change',sync);
+  box.classList.add('fold');sync();
 });
-const navEl=document.querySelector('nav.tabs');
-const setNavH=()=>document.documentElement.style.setProperty('--navh',navEl.offsetHeight+'px');
-setNavH();addEventListener('resize',setNavH);
+/* ---------- «Сегодня»: занятия дня одной кнопкой ---------- */
+const WD_FULL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const WEEKN={after:'После старта',load:'Ударная',pre:'Предстартовая'};
+function renderHome(){
+  const el=document.getElementById('home-body');
+  const n=new Date(),dn=DAYS[n.getDay()];
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const today=iso(n);
+  const sum=b=>b.reduce((a,x)=>a+x[0],0);
+  const sessRow=(name,sub,label,blocks)=>`<div class="hrow"><div class="hrow-top"><div class="hrow-t"><b>${name}</b><span>${sub}</span></div>${runBtn(label,blocks,'▶ Начать','big')}</div><details><summary>Что в занятии</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul></details></div>`;
+  function proCard(g,title,color){
+    const wk=weekState[g],plan=PLANS[g][wk],day=plan.days.find(d=>d.d===dn);
+    let rows='';
+    (day?day.s:[]).forEach(s=>{
+      if(s.off)rows+=`<div class="hrow off">${s.t?s.t+' · ':''}${s.name}</div>`;
+      else if(s.comp)rows+=`<div class="hrow comp"><b>Старт: ${s.name}</b>${s.f?`<span>${s.f}</span>`:''}</div>`;
+      else rows+=sessRow(`${s.t?s.t+' · ':''}${s.name}`,`${sum(s.b)} мин · ${s.b.length} блоков${s.f?' · '+s.f:''}`,`${title} · ${dn} · ${s.t} · ${s.name}`,s.b);
+    });
+    if(!rows)rows='<div class="hrow off">Сегодня занятий нет</div>';
+    return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><h2>${title}</h2>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div>${rows}</article>`;
+  }
+  function amateurCard(){
+    const dates=[];
+    CAL.forEach(([thu,sun,k,note])=>{dates.push([thu,'Чт',k,note],[sun,'Вс',k,note])});
+    const nxt=dates.find(d=>d[0]>=today);
+    if(!nxt)return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><h2>Любители</h2></div><div class="hrow off">Календарь закончился. Откройте «Планы → Календарь».</div></article>`;
+    const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;
+    const x=dd(date);
+    const when=isToday?'Сегодня':`${wd}, ${x.d} ${MONTHS_G[x.m-1]}`;
+    let rows=sessRow(`Лёд · 60 мин`,`${p.name}`,`Любители · ${p.name} · ${wd} ${fmt(date)}`,lessonBlocks(p));
+    if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow(`${o.name}`,`${sum(o.b)} мин до льда`,`Любители · ${o.name}`,o.b)+rows;}
+    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><h2>Любители</h2><span class="hcard-sub">${isToday?'Занятие сегодня':'Ближайшее занятие: '+when}</span></div>${isToday?'':''}${rows}${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
+  }
+  el.innerHTML=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
+}
 
-/* ---------- вкладки ---------- */
-const tabs=[...document.querySelectorAll('.tab')];
-function show(id){if(!document.getElementById(id)||!document.getElementById(id).classList.contains('panel'))id='senior';tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===id)));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);try{localStorage.setItem('tab',id)}catch(e){}}
-tabs.forEach(t=>t.addEventListener('click',()=>{show(t.dataset.tab);t.scrollIntoView({block:'nearest',inline:'center'});try{history.replaceState(null,'','#'+t.dataset.tab)}catch(e){}}));
-let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem('tab')||''}catch(e){}}
-show(start||'senior');
+/* ---------- разделы и вкладки ---------- */
+const ICONS={
+  home:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  plans:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  skills:'<path d="M3 20h6v-6h6V8h6"/>',
+  roster:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 3-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6.2 4.1 1.8 4.5 4.3"/>',
+  ref:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M8 17h10"/>'
+};
+const SECTIONS=[
+  {k:'home',n:'Сегодня',panels:[['home','Сегодня']]},
+  {k:'plans',n:'Планы',sub:'Недельные планы групп и календарь любителей',panels:[['senior','КМС · МС'],['junior','1–2 разряд'],['amateur','Любители'],['calendar','Календарь']]},
+  {k:'skills',n:'Навыки',sub:'Лестница элементов и база упражнений',panels:[['skills','Лестница'],['base','Упражнения']]},
+  {k:'roster',n:'Ученики',sub:'Кто какие элементы освоил',panels:[['roster','Ученики']]},
+  {k:'ref',n:'Справка',sub:'Требования 2026/27 и методика',panels:[['reqs','Требования'],['norms','Методика']]}
+];
+const lastPanel={};
+const dockEl=document.getElementById('dock'),subEl=document.getElementById('subnav');
+dockEl.innerHTML=SECTIONS.map(s=>`<button type="button" data-sec="${s.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.k]}</svg><span>${s.n}</span></button>`).join('');
+const setNavH=()=>document.documentElement.style.setProperty('--navh',(subEl.hidden?0:subEl.offsetHeight)+'px');
+addEventListener('resize',setNavH);
+function show(id){
+  let sec=SECTIONS.find(s=>s.panels.some(p=>p[0]===id));
+  if(!sec){sec=SECTIONS[0];id='home'}
+  lastPanel[sec.k]=id;
+  dockEl.querySelectorAll('button').forEach(b=>{if(b.dataset.sec===sec.k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.getElementById('sec-title').textContent=sec.n;
+  const n=new Date();
+  document.getElementById('sec-sub').textContent=sec.k==='home'?`${WD_FULL[n.getDay()][0].toUpperCase()+WD_FULL[n.getDay()].slice(1)}, ${n.getDate()} ${MONTHS_G[n.getMonth()]}`:sec.sub;
+  subEl.hidden=sec.panels.length<2;
+  subEl.innerHTML=sec.panels.map(([pid,name])=>`<button class="tab" role="tab" data-tab="${pid}" aria-selected="${pid===id}">${name}</button>`).join('');
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
+  const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=sec.k!=='ref';
+  if(id==='home')renderHome();
+  setNavH();
+}
+dockEl.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=lastPanel[b.dataset.sec]||SECTIONS.find(s=>s.k===b.dataset.sec).panels[0][0];
+  show(id);window.scrollTo(0,0);
+  try{history.replaceState(null,'','#'+id)}catch(err){}
+});
+subEl.addEventListener('click',e=>{
+  const t=e.target.closest('.tab');if(!t)return;
+  show(t.dataset.tab);
+  const cur=subEl.querySelector('[aria-selected="true"]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'});
+  try{history.replaceState(null,'','#'+t.dataset.tab)}catch(err){}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go-panel]');if(!b)return;
+  show(b.dataset.goPanel);window.scrollTo(0,0);
+  try{history.replaceState(null,'','#'+b.dataset.goPanel)}catch(err){}
+});
+show(location.hash.slice(1)||'home');
+
 </script>
