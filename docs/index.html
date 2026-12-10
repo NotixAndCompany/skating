@@ -1145,8 +1145,15 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
 .sp-card ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .sp-tr{margin:0}
 .sp-vids{list-style:none;padding:0!important;display:grid;gap:6px}
-.sp-vids li{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sp-vids a{color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-vids li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sp-play{all:unset;box-sizing:border-box;flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--ink);font-size:15px;line-height:1.3}
+.sp-play:focus-visible{outline:2px solid var(--accent);border-radius:8px}
+.sp-pl{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:13px}
+.sp-play.on .sp-pl{background:var(--accent);color:#0d1318}
+.sp-frame{flex:0 0 100%;display:grid;gap:6px}
+.sp-ratio{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.sp-ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sp-yt{color:var(--accent);font-size:14px;text-decoration:none}
 .sp-x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;color:var(--muted);font-size:22px;border-radius:50%}
 .sp-find{text-align:center;text-decoration:none}
 .sp-vform{display:grid;gap:8px}
@@ -1940,6 +1947,18 @@ TRACE.viewer(document.getElementById('tr-main'));
    Черновик: правило одно — менять один параметр за раз (опора, скорость, направление, нога, ребро, руки, связка).
    Свои заметки и ссылки на видео тренер добавляет прямо на страничке элемента, они хранятся только в браузере. */
 const LADINFO={
+'Двойной Сальхов (2S)':{"g":"Сальхов в два оборота: тот же заход, но сильнее отрыв и раньше закрутка.","e":"Одинарный Сальхов чисто и стабильно; Сальхов с троек; двойной на удочке или на полу.","h":"Двойной Сальхов с шагов и поворотов; каскад 2S+1T; 2S+2T.","t":["Закрутка начинается в воздухе, а не на льду.","Сначала стабильность одинарного (правило 10 попыток)."]},
+'Двойной Тулуп (2T)':{"g":"Тулуп в два оборота: зубец, отрыв и быстрая закрутка.","e":"Одинарный Тулуп стабильно; Тулуп с троек; двойной на удочке.","h":"2T из шагов; каскады 2T+1T, 2T+2T; 2A+2T.","t":["Зубец до отрыва, высота за счёт толчка.","Не раскручиваться до отрыва."]},
+'Двойной Риттбергер (2Lo)':{"g":"Риттбергер в два оборота по кругу.","e":"Одинарный Риттбергер стабильно; обратный винт → Риттбергер; Риттбергеровые тройки.","h":"2Lo с шагов; каскад 2Lo+2T; 2Lo+1Lo.","t":["Круг равномерный, толчок по дуге, без рывка."]},
+'Двойной Флип (2F)':{"g":"Зубцовый прыжок с внутреннего ребра в два оборота.","e":"Одинарный Флип с чистым ребром; двойной с цако; Флип в шпагате.","h":"2F из шагов; каскады через ойлер; 2F+2T.","t":["Ребро отрыва внутреннее, без «плоского» отрыва."]},
+'Двойной Лутц (2Lz)':{"g":"Зубцовый прыжок с наружного ребра в два оборота.","e":"Одинарный Лутц с чистым ребром; двойной с цако; Лутц с перебежки.","h":"2Lz из шагов; каскады 2Lz+2T.","t":["Ребро отрыва наружное, длинная дуга перед зубцом."]},
+'Двойной Аксель (2A)':{"g":"Аксель в 2½ оборота.","e":"Аксель чисто и стабильно; Аксель с хода вперёд; вращение на полу.","h":"2A с шагов; каскады с 2A; 3A.","t":["Отрыв вперёд с чёткой осью.","Закрутка и группировка раньше."]},
+'Тройной Тулуп (3T)':{"g":"Тулуп в три оборота.","e":"2T стабильно; тройной на удочке; на полу.","h":"3T с шагов; каскады 3T+2T, 3+3.","t":["Стабильный двойной перед тройным."]},
+'Тройной Сальхов (3S)':{"g":"Сальхов в три оборота.","e":"2S стабильно; тройной на удочке; на полу.","h":"3S с шагов; каскады 3S+2T.","t":["Высота и быстрая посадка на правильное ребро."]},
+'Тройной Риттбергер (3Lo)':{"g":"Риттбергер в три оборота.","e":"2Lo стабильно; тройной на удочке.","h":"3Lo с шагов; каскады 3Lo+2T.","t":["Круг и скорость заранее, вертикальная ось."]},
+'Тройной Флип (3F)':{"g":"Тройной зубцовый прыжок с внутреннего ребра.","e":"2F стабильно с чистым ребром; на удочке.","h":"3F с шагов; каскады 3F+2T.","t":["Ребро отрыва внутреннее («e» снижает базу)."]},
+'Тройной Лутц (3Lz)':{"g":"Тройной зубцовый прыжок с наружного ребра.","e":"2Lz стабильно с чистым ребром; на удочке.","h":"3Lz с шагов; каскады 3Lz+2T.","t":["Ребро отрыва наружное («e» снижает базу)."]},
+'Тройной Аксель (3A)':{"g":"Аксель в 3½ оборота.","e":"Стабильный 2A; на удочке.","h":"3A с шагов; в каскаде.","t":["Стабильный 2A перед 3A."]},
 /* ---------- Основы ---------- */
 'Падение и подъём':{g:'Сгруппироваться, упасть на бок, подняться через колено: колено, стопа под себя, вверх.',
   e:'Присесть и опуститься на колено у борта, встать с опорой на борт.',
@@ -2157,18 +2176,6 @@ const LADINFO={
   e:'Два поворота подряд; блок на двух ногах.',
   h:'Три сложных поворота подряд; на разных ногах; со скоростью.',
   t:['Планировать порядок поворотов и ноги.']},
-'2S, 2T, 2Lo':{g:'Двойные прыжки на основе одинарных с большим количеством оборотов.',
-  e:'Одинарный в оборот чисто; двойные с троек, через перескок, с места на полу.',
-  h:'Двойные с шагов и поворотов; каскады 2+2; двойные Лутц и Флип.',
-  t:['Сначала чисто и стабильно одинарный.','Закрутка идёт в воздухе, а не на льду.']},
-'2F и 2Lz':{g:'Двойные зубцовые прыжки с внутреннего и наружного ребра.',
-  e:'Одинарные Флип и Лутц на чистом ребре; двойные с цако.',
-  h:'Двойные из шагов; каскады с ними.',
-  t:['Ребро отрыва важнее скорости.']},
-'2A':{g:'Двойной Аксель, 2½ оборота.',
-  e:'Аксель чисто и стабильно; Аксель с хода вперёд; вращение на полу.',
-  h:'2A с шагов; каскады с 2A; тройной Аксель.',
-  t:['Отрыв вперёд с чёткой осью.','Закрутка и группировка раньше.']},
 'Каскады 2+2':{g:'Два двойных прыжка подряд.',
   e:'Одинарные каскады; 2+1.',
   h:'2+2 с Эйлером; тройные каскады.',
@@ -2194,18 +2201,6 @@ const LADINFO={
   h:'Складка; кольцо; Либела в обе стороны.',
   t:['Растяжка и гибкость нужны заранее.']},
 /* ---------- Тройные ---------- */
-'3T, 3S, 3Lo':{g:'Тройные прыжки на основе отработанных двойных.',
-  e:'Двойные чисто; на удочке; на полу тройные.',
-  h:'Каскады с тройными; с шагов.',
-  t:['Сначала стабильность двойного.']},
-'3F и 3Lz':{g:'Следить за ребром отрыва: «e» на Лутце и Флипе снижает базу.',
-  e:'Двойные Флип и Лутц на чистом ребре.',
-  h:'Каскады; с шагов.',
-  t:['Ребро — прежде скорости.']},
-'3A':{g:'Тройной Аксель.',
-  e:'Двойной Аксель стабильно; на удочке.',
-  h:'С шагов; в каскаде.',
-  t:['Стабильный 2A перед 3A.']},
 '2A+3T, 3+3':{g:'Каскады с тройными.',
   e:'2+2; 3+2; на удочке.',
   h:'3+3; 3A+2T.',
@@ -2225,7 +2220,7 @@ const LADINFO={
 };
 
 /* Готовые ролики YouTube (найдены поиском, адреса проверены; содержание не просматривалось, подписи сокращены). Свои ссылки тренер добавляет на страничке элемента. */
-const LADVID={"Скольжение на двух ногах":[{"u":"https://www.youtube.com/watch?v=ar0LxvMqF_U","t":"Скольжение на двух ногах (англ.)"},{"u":"https://www.youtube.com/watch?v=wdmQ6pJQvUM","t":"Основы скольжения: цапелька, змейка, саночки (Волосожар)"},{"u":"https://www.youtube.com/watch?v=T6rGN1FTKbs","t":"Первые шаги на льду, часть 2 (Огни Питера)"}],"Торможение плугом":[{"u":"https://www.youtube.com/watch?v=rhQY1_bTjVs","t":"Торможение плугом вперёд (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=XHWeyCOlyCY","t":"Торможение плугом: простой урок (англ.)"},{"u":"https://www.youtube.com/watch?v=e5J634v2yFI","t":"3 способа торможения в фигурном катании"}],"Фонарики вперёд":[{"u":"https://www.youtube.com/watch?v=RBjG7u2ER9Y","t":"Упражнение «Фонарик» на коньках"},{"u":"https://www.youtube.com/watch?v=PuvgOw0dGK4","t":"Фонарик на коньках: базовое упражнение"}],"Змейка на двух ногах":[{"u":"https://www.youtube.com/watch?v=lH8LExN_tW0","t":"Змейка вперёд (Forward swizzles, англ.)"},{"u":"https://www.youtube.com/watch?v=ChB1ucwPlPQ","t":"Змейка вперёд: Learn to Skate (англ.)"},{"u":"https://www.youtube.com/watch?v=CH61GbEG2ow","t":"Уроки фигурного катания: змейка назад"}],"Перебежка вперёд":[{"u":"https://www.youtube.com/watch?v=GDuKQFAwMPc","t":"Как правильно делать перебежку вперёд"},{"u":"https://www.youtube.com/watch?v=kiixg2aczH4","t":"Перебежки вперёд, часть 1 (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=NfuTjJhoREI","t":"Урок №4: перебежка, гармошка, моухок"}],"Скрестный шаг и кроссролл":[{"u":"https://www.youtube.com/watch?v=x41uHEafawo","t":"Скрестный шаг / кроссролл вперёд (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=udcmU7yvQlQ","t":"Перебежки «Power Circles» на льду (англ.)"},{"u":"https://www.youtube.com/watch?v=YTOvKjkEDWA","t":"Перебежки вперёд на фигурных коньках (англ.)"}],"Тройка вперёд":[{"u":"https://www.youtube.com/watch?v=lw07ZD2STJw","t":"Тройка вперёд внутрь (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=L5tFYHHDkTc","t":"Тройка вперёд наружу: урок (англ.)"},{"u":"https://www.youtube.com/watch?v=JvtthPrit0A","t":"Троечный поворот (Волосожар)"}],"Моухок":[{"u":"https://www.youtube.com/watch?v=XLt_wKhZvS0","t":"Моухок вперёд внутрь (C-step), пошагово (англ.)"},{"u":"https://www.youtube.com/watch?v=PQrhFfhOS7s","t":"Три варианта моухока (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=1pq-Rssl9VM","t":"Повороты: моухок и твизл (Югра)"}],"Распрыжка":[{"u":"https://www.youtube.com/watch?v=fHrbnup8I_I","t":"Базовые подготовительные упражнения для прыжков"},{"u":"https://www.youtube.com/watch?v=0e8JokXkVC4","t":"Прыжки для начинающих в фигурном катании"},{"u":"https://www.youtube.com/watch?v=vJGZq1YPJXc","t":"Прыжки без льда: подводящие (англ.)"}],"Сальхов":[{"u":"https://www.youtube.com/watch?v=_cBZ2BAzb3Y","t":"Сальхов: основы прыжка"},{"u":"https://www.youtube.com/watch?v=exupEwh6PDc","t":"Одинарный сальхов: советы новичкам (англ.)"},{"u":"https://www.youtube.com/watch?v=HtaJjqL64lE","t":"Как делать сальхов (англ.)"}],"Тулуп":[{"u":"https://www.youtube.com/watch?v=-c2PzQY3klc","t":"Как прыгнуть тулуп: подводящие упражнения и техника"},{"u":"https://www.youtube.com/watch?v=lORSXqLWzRo","t":"Как научиться тулупу на льду: 3 простых шага"},{"u":"https://www.youtube.com/watch?v=YNbdeq9IG6A","t":"Тулуп: простые шаги и подводящие (англ.)"}],"Риттбергер":[{"u":"https://www.youtube.com/watch?v=PB2d6BeKiso","t":"Как прыгнуть риттбергер: подводящие и техника"},{"u":"https://www.youtube.com/watch?v=zx0nfVvo0kQ","t":"Разучиваем риттбергер с Сергеем Вороновым"},{"u":"https://www.youtube.com/watch?v=M-hZOwdwzXk","t":"Риттбергер: техника и подводящие (англ.)"}],"Флип":[{"u":"https://www.youtube.com/watch?v=9B8yrKBNnmI","t":"Как прыгнуть флип: подводящие упражнения и техника"},{"u":"https://www.youtube.com/watch?v=Wz7KlK08c2w","t":"Флип и лутц: основы, мастер-класс Леоновой и Хвалько"},{"u":"https://www.youtube.com/watch?v=Lyy-L-42Hsw","t":"Одинарный флип: советы новичкам (англ.)"}],"Лутц":[{"u":"https://www.youtube.com/watch?v=Wz7KlK08c2w","t":"Флип и лутц: основы, мастер-класс Леоновой и Хвалько"},{"u":"https://www.youtube.com/watch?v=DfFJIG4X3Gs","t":"Обучение прыжкам: техника лутца (школа Рябинина)"},{"u":"https://www.youtube.com/watch?v=gKvHTMsZ6IQ","t":"Лутц: техника в 6 шагов (англ.)"}],"Аксель":[{"u":"https://www.youtube.com/watch?v=KrZfWa2H-Io","t":"Аксель: топ-5 упражнений"},{"u":"https://www.youtube.com/watch?v=ZvInKHdfzV8","t":"Учимся прыгать аксель"},{"u":"https://www.youtube.com/watch?v=2x0hm_PJC0E","t":"Как учить аксель с нуля: 12 шагов (англ.)"}],"Винт":[{"u":"https://www.youtube.com/watch?v=RkEqkuRy2xA","t":"Вращение стоя: упражнения для начинающих (англ.)"},{"u":"https://www.youtube.com/watch?v=uD4IVjZQ35Q","t":"Вращение стоя на одной ноге (англ.)"},{"u":"https://www.youtube.com/watch?v=AhnKo3mqzts","t":"Винт (scratch spin): наглядное пояснение (англ.)"}],"Волчок":[{"u":"https://www.youtube.com/watch?v=nQOZvjoCnF4","t":"Вращение волчок: тренировка"},{"u":"https://www.youtube.com/watch?v=R80Eqv2llwI","t":"Вращение волчок (вращение сидя)"},{"u":"https://www.youtube.com/watch?v=qU8lrq1pbxo","t":"Волчок для новичков: простые упражнения (англ.)"}],"Либела":[{"u":"https://www.youtube.com/watch?v=g6xQcCOwAnk","t":"Вращение либела со сменой"},{"u":"https://www.youtube.com/watch?v=PCROWY0l3v8","t":"Либела (camel spin): как делать (англ.)"},{"u":"https://www.youtube.com/watch?v=iTM_axBxMiU","t":"Либела (camel spin) для начинающих (англ.)"}],"Перекидной":[{"u":"https://www.youtube.com/watch?v=3TLCldsyimI","t":"Учим перекидной: разбор ошибок"},{"u":"https://www.youtube.com/watch?v=PeE0E7QQEVE","t":"Перекидной прыжок для любителей"},{"u":"https://www.youtube.com/watch?v=lajRteZxQxU","t":"Перекидной (waltz jump): как делать (англ.)"}],"Каскады с Тулупом и Риттбергером":[{"u":"https://www.youtube.com/watch?v=RbD9EKSTSd4","t":"Каскад 2 флип + 2 риттбергер + 2 тулуп"},{"u":"https://www.youtube.com/watch?v=2CZ6jctIeh4","t":"Одинарный тулуп и каскад с тулупом (англ.)"}],"2S, 2T, 2Lo":[{"u":"https://www.youtube.com/watch?v=0YAC_2zJ0Cg","t":"Двойной сальхов (англ.)"},{"u":"https://www.youtube.com/watch?v=vZE0C0riWrk","t":"Двойной тулуп (англ.)"},{"u":"https://www.youtube.com/watch?v=roPXwrICIEA","t":"Двойной риттбергер (англ.)"}],"3T, 3S, 3Lo":[{"u":"https://www.youtube.com/watch?v=Hmv48301eXU","t":"Советы: двойной и тройной риттбергер (англ.)"},{"u":"https://www.youtube.com/watch?v=cEc8ZYnb10g","t":"Двойные и тройные прыжки: ОФП, тренировка (англ.)"}],"3A":[{"u":"https://www.youtube.com/watch?v=qYyEvE-o-Sc","t":"Тройной аксель: советы профи (англ.)"},{"u":"https://www.youtube.com/watch?v=O8lb6uuU1Ik","t":"3 упражнения на льду для акселя: положение тела (англ.)"}],"Дорожка шагов":[{"u":"https://www.youtube.com/watch?v=Gea-KgPg1-g","t":"Дорожка шагов в 3 частях (англ.)"},{"u":"https://www.youtube.com/watch?v=9zUUwG1VkmY","t":"Шаги и повороты: полный разбор (англ.)"},{"u":"https://www.youtube.com/watch?v=Fftpvm7TINc","t":"Дорожки шагов: черта сложности №1, судейство"}],"Черты 4 уровня во вращениях":[{"u":"https://www.youtube.com/watch?v=YxLGsxMV7wI","t":"Вращения: самые сложные вариации в IJS (англ.)"}],"2A":[{"u":"https://www.youtube.com/watch?v=hPYC65Ibm8U","t":"Двойной аксель: советы и приёмы (англ.)"},{"u":"https://www.youtube.com/watch?v=dPi57uI38gA","t":"Как начать двойной аксель: упражнения (англ.)"},{"u":"https://www.youtube.com/watch?v=CHjcfTHhmzI","t":"Двойной аксель: советы Signe Ronka (англ.)"}],"2F и 2Lz":[{"u":"https://www.youtube.com/watch?v=IM_7ZtUhg3w","t":"Как сделать двойной лутц (англ.)"},{"u":"https://www.youtube.com/watch?v=nvRcR23nz2s","t":"Как сделать двойной флип (англ.)"}],"Каскады 2+2":[{"u":"https://www.youtube.com/watch?v=djN5vN9R_Kw","t":"Каскады прыжков: что такое комбинация (англ.)"}]};
+const LADVID={"Скольжение на двух ногах":[{"u":"https://www.youtube.com/watch?v=ar0LxvMqF_U","t":"Скольжение на двух ногах (англ.)"},{"u":"https://www.youtube.com/watch?v=wdmQ6pJQvUM","t":"Основы скольжения: цапелька, змейка, саночки (Волосожар)"},{"u":"https://www.youtube.com/watch?v=T6rGN1FTKbs","t":"Первые шаги на льду, часть 2 (Огни Питера)"}],"Торможение плугом":[{"u":"https://www.youtube.com/watch?v=rhQY1_bTjVs","t":"Торможение плугом вперёд (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=XHWeyCOlyCY","t":"Торможение плугом: простой урок (англ.)"},{"u":"https://www.youtube.com/watch?v=e5J634v2yFI","t":"3 способа торможения в фигурном катании"}],"Фонарики вперёд":[{"u":"https://www.youtube.com/watch?v=RBjG7u2ER9Y","t":"Упражнение «Фонарик» на коньках"},{"u":"https://www.youtube.com/watch?v=PuvgOw0dGK4","t":"Фонарик на коньках: базовое упражнение"}],"Змейка на двух ногах":[{"u":"https://www.youtube.com/watch?v=lH8LExN_tW0","t":"Змейка вперёд (Forward swizzles, англ.)"},{"u":"https://www.youtube.com/watch?v=ChB1ucwPlPQ","t":"Змейка вперёд: Learn to Skate (англ.)"},{"u":"https://www.youtube.com/watch?v=CH61GbEG2ow","t":"Уроки фигурного катания: змейка назад"}],"Перебежка вперёд":[{"u":"https://www.youtube.com/watch?v=GDuKQFAwMPc","t":"Как правильно делать перебежку вперёд"},{"u":"https://www.youtube.com/watch?v=kiixg2aczH4","t":"Перебежки вперёд, часть 1 (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=NfuTjJhoREI","t":"Урок №4: перебежка, гармошка, моухок"}],"Скрестный шаг и кроссролл":[{"u":"https://www.youtube.com/watch?v=x41uHEafawo","t":"Скрестный шаг / кроссролл вперёд (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=udcmU7yvQlQ","t":"Перебежки «Power Circles» на льду (англ.)"},{"u":"https://www.youtube.com/watch?v=YTOvKjkEDWA","t":"Перебежки вперёд на фигурных коньках (англ.)"}],"Тройка вперёд":[{"u":"https://www.youtube.com/watch?v=lw07ZD2STJw","t":"Тройка вперёд внутрь (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=L5tFYHHDkTc","t":"Тройка вперёд наружу: урок (англ.)"},{"u":"https://www.youtube.com/watch?v=JvtthPrit0A","t":"Троечный поворот (Волосожар)"}],"Моухок":[{"u":"https://www.youtube.com/watch?v=XLt_wKhZvS0","t":"Моухок вперёд внутрь (C-step), пошагово (англ.)"},{"u":"https://www.youtube.com/watch?v=PQrhFfhOS7s","t":"Три варианта моухока (англ., Coach Julia)"},{"u":"https://www.youtube.com/watch?v=1pq-Rssl9VM","t":"Повороты: моухок и твизл (Югра)"}],"Распрыжка":[{"u":"https://www.youtube.com/watch?v=fHrbnup8I_I","t":"Базовые подготовительные упражнения для прыжков"},{"u":"https://www.youtube.com/watch?v=0e8JokXkVC4","t":"Прыжки для начинающих в фигурном катании"},{"u":"https://www.youtube.com/watch?v=vJGZq1YPJXc","t":"Прыжки без льда: подводящие (англ.)"}],"Сальхов":[{"u":"https://www.youtube.com/watch?v=_cBZ2BAzb3Y","t":"Сальхов: основы прыжка"},{"u":"https://www.youtube.com/watch?v=exupEwh6PDc","t":"Одинарный сальхов: советы новичкам (англ.)"},{"u":"https://www.youtube.com/watch?v=HtaJjqL64lE","t":"Как делать сальхов (англ.)"}],"Тулуп":[{"u":"https://www.youtube.com/watch?v=-c2PzQY3klc","t":"Как прыгнуть тулуп: подводящие упражнения и техника"},{"u":"https://www.youtube.com/watch?v=lORSXqLWzRo","t":"Как научиться тулупу на льду: 3 простых шага"},{"u":"https://www.youtube.com/watch?v=YNbdeq9IG6A","t":"Тулуп: простые шаги и подводящие (англ.)"}],"Риттбергер":[{"u":"https://www.youtube.com/watch?v=PB2d6BeKiso","t":"Как прыгнуть риттбергер: подводящие и техника"},{"u":"https://www.youtube.com/watch?v=zx0nfVvo0kQ","t":"Разучиваем риттбергер с Сергеем Вороновым"},{"u":"https://www.youtube.com/watch?v=M-hZOwdwzXk","t":"Риттбергер: техника и подводящие (англ.)"}],"Флип":[{"u":"https://www.youtube.com/watch?v=9B8yrKBNnmI","t":"Как прыгнуть флип: подводящие упражнения и техника"},{"u":"https://www.youtube.com/watch?v=Wz7KlK08c2w","t":"Флип и лутц: основы, мастер-класс Леоновой и Хвалько"},{"u":"https://www.youtube.com/watch?v=Lyy-L-42Hsw","t":"Одинарный флип: советы новичкам (англ.)"}],"Лутц":[{"u":"https://www.youtube.com/watch?v=Wz7KlK08c2w","t":"Флип и лутц: основы, мастер-класс Леоновой и Хвалько"},{"u":"https://www.youtube.com/watch?v=DfFJIG4X3Gs","t":"Обучение прыжкам: техника лутца (школа Рябинина)"},{"u":"https://www.youtube.com/watch?v=gKvHTMsZ6IQ","t":"Лутц: техника в 6 шагов (англ.)"}],"Аксель":[{"u":"https://www.youtube.com/watch?v=KrZfWa2H-Io","t":"Аксель: топ-5 упражнений"},{"u":"https://www.youtube.com/watch?v=ZvInKHdfzV8","t":"Учимся прыгать аксель"},{"u":"https://www.youtube.com/watch?v=2x0hm_PJC0E","t":"Как учить аксель с нуля: 12 шагов (англ.)"}],"Винт":[{"u":"https://www.youtube.com/watch?v=RkEqkuRy2xA","t":"Вращение стоя: упражнения для начинающих (англ.)"},{"u":"https://www.youtube.com/watch?v=uD4IVjZQ35Q","t":"Вращение стоя на одной ноге (англ.)"},{"u":"https://www.youtube.com/watch?v=AhnKo3mqzts","t":"Винт (scratch spin): наглядное пояснение (англ.)"}],"Волчок":[{"u":"https://www.youtube.com/watch?v=nQOZvjoCnF4","t":"Вращение волчок: тренировка"},{"u":"https://www.youtube.com/watch?v=R80Eqv2llwI","t":"Вращение волчок (вращение сидя)"},{"u":"https://www.youtube.com/watch?v=qU8lrq1pbxo","t":"Волчок для новичков: простые упражнения (англ.)"}],"Либела":[{"u":"https://www.youtube.com/watch?v=g6xQcCOwAnk","t":"Вращение либела со сменой"},{"u":"https://www.youtube.com/watch?v=PCROWY0l3v8","t":"Либела (camel spin): как делать (англ.)"},{"u":"https://www.youtube.com/watch?v=iTM_axBxMiU","t":"Либела (camel spin) для начинающих (англ.)"}],"Перекидной":[{"u":"https://www.youtube.com/watch?v=3TLCldsyimI","t":"Учим перекидной: разбор ошибок"},{"u":"https://www.youtube.com/watch?v=PeE0E7QQEVE","t":"Перекидной прыжок для любителей"},{"u":"https://www.youtube.com/watch?v=lajRteZxQxU","t":"Перекидной (waltz jump): как делать (англ.)"}],"Каскады с Тулупом и Риттбергером":[{"u":"https://www.youtube.com/watch?v=RbD9EKSTSd4","t":"Каскад 2 флип + 2 риттбергер + 2 тулуп"},{"u":"https://www.youtube.com/watch?v=2CZ6jctIeh4","t":"Одинарный тулуп и каскад с тулупом (англ.)"}],"Дорожка шагов":[{"u":"https://www.youtube.com/watch?v=Gea-KgPg1-g","t":"Дорожка шагов в 3 частях (англ.)"},{"u":"https://www.youtube.com/watch?v=9zUUwG1VkmY","t":"Шаги и повороты: полный разбор (англ.)"},{"u":"https://www.youtube.com/watch?v=Fftpvm7TINc","t":"Дорожки шагов: черта сложности №1, судейство"}],"Черты 4 уровня во вращениях":[{"u":"https://www.youtube.com/watch?v=YxLGsxMV7wI","t":"Вращения: самые сложные вариации в IJS (англ.)"}],"Каскады 2+2":[{"u":"https://www.youtube.com/watch?v=djN5vN9R_Kw","t":"Каскады прыжков: что такое комбинация (англ.)"}],"Двойной Аксель (2A)":[{"u":"https://www.youtube.com/watch?v=hPYC65Ibm8U","t":"Двойной аксель: советы и приёмы (англ.)"},{"u":"https://www.youtube.com/watch?v=dPi57uI38gA","t":"Как начать двойной аксель: упражнения (англ.)"},{"u":"https://www.youtube.com/watch?v=CHjcfTHhmzI","t":"Двойной аксель: советы Signe Ronka (англ.)"}],"Тройной Аксель (3A)":[{"u":"https://www.youtube.com/watch?v=qYyEvE-o-Sc","t":"Тройной аксель: советы профи (англ.)"},{"u":"https://www.youtube.com/watch?v=O8lb6uuU1Ik","t":"3 упражнения на льду для акселя: положение тела (англ.)"}],"Двойной Сальхов (2S)":[{"u":"https://www.youtube.com/watch?v=0YAC_2zJ0Cg","t":"Двойной сальхов (англ.)"}],"Двойной Тулуп (2T)":[{"u":"https://www.youtube.com/watch?v=vZE0C0riWrk","t":"Двойной тулуп (англ.)"}],"Двойной Риттбергер (2Lo)":[{"u":"https://www.youtube.com/watch?v=roPXwrICIEA","t":"Двойной риттбергер (англ.)"}],"Двойной Флип (2F)":[{"u":"https://www.youtube.com/watch?v=nvRcR23nz2s","t":"Как сделать двойной флип (англ.)"}],"Двойной Лутц (2Lz)":[{"u":"https://www.youtube.com/watch?v=IM_7ZtUhg3w","t":"Как сделать двойной лутц (англ.)"}],"Тройной Риттбергер (3Lo)":[{"u":"https://www.youtube.com/watch?v=Hmv48301eXU","t":"Советы: двойной и тройной риттбергер (англ.)"}]};
 const LADDER=[
  {k:'base',n:'Основы',cat:'Новичок',lv:1,sc:'var(--ok)',about:'Первые шаги, катание вперёд и назад, торможение.',steps:[
   {n:'Первые шаги на льду',sk:[
@@ -2304,9 +2299,12 @@ const LADDER=[
    {n:'Твизл',x:{gr:['tvizly']}},
    {n:'Блоки поворотов',x:{gr:['bloki']}}]},
   {n:'Двойные прыжки',sk:[
-   {n:'2S, 2T, 2Lo',d:'В Золоте любителей разрешены двойные, кроме 2F, 2Lz и 2A.',x:{ids:['vse-pryzhki-s-troek','vse-pryzhki-cherez-pereskok']}},
-   {n:'2F и 2Lz',x:{ids:['dvoynye-s-cako']}},
-   {n:'2A',x:{ids:['aksel-s-hoda-vpered']}}]},
+   {n:'Двойной Сальхов (2S)',d:'В Золоте любителей разрешены двойные, кроме 2F, 2Lz и 2A.',x:{ids:['vse-pryzhki-s-troek','vse-pryzhki-cherez-pereskok']}},
+   {n:'Двойной Тулуп (2T)',x:{ids:['vse-pryzhki-s-troek','vse-pryzhki-cherez-pereskok']}},
+   {n:'Двойной Риттбергер (2Lo)',x:{ids:['vse-pryzhki-s-troek','vse-pryzhki-cherez-pereskok']}},
+   {n:'Двойной Флип (2F)',x:{ids:['dvoynye-s-cako']}},
+   {n:'Двойной Лутц (2Lz)',x:{ids:['dvoynye-s-cako']}},
+   {n:'Двойной Аксель (2A)',x:{ids:['aksel-s-hoda-vpered']}}]},
   {n:'Каскады и заходы с шагов',sk:[
    {n:'Каскады 2+2',x:{ids:['kaskady-s-tulupom','kaskady-s-rittbergerom','kaskady-s-salhovom-cherez-oyler']}},
    {n:'Прыжки с шагов и поворотов',x:{ids:['salhov-s-shagov-i-povorotov','rittberger-s-shagov-i-povorotov','lutc-s-shagov','pryzhki-s-kryuka-vykryuka','vse-pryzhki-cherez-krossrolly','pereskok-cako-oyler-pryzhok','pryzhki-s-vintov']}}]},
@@ -2317,9 +2315,12 @@ const LADDER=[
    {n:'Сложные позиции',d:'Складка, кольцо, либела в обе стороны.',x:{ids:['volchok-so-skladkoy','kolco','libela-v-obe-storony']}}]}]},
  {k:'triple',n:'Тройные',cat:'КМС · МС',lv:3,sc:'var(--muted)',about:'Тройные прыжки, каскады с тройными, дорожка и уровни вращений.',steps:[
   {n:'Тройные прыжки',sk:[
-   {n:'3T, 3S, 3Lo'},
-   {n:'3F и 3Lz',d:'Следить за ребром отрыва: «e» на Лутце и Флипе снижает базу.'},
-   {n:'3A'}]},
+   {n:'Тройной Тулуп (3T)'},
+   {n:'Тройной Сальхов (3S)'},
+   {n:'Тройной Риттбергер (3Lo)'},
+   {n:'Тройной Флип (3F)',d:'Следить за ребром отрыва: «e» на Флипе снижает базу.'},
+   {n:'Тройной Лутц (3Lz)',d:'Следить за ребром отрыва: «e» на Лутце снижает базу.'},
+   {n:'Тройной Аксель (3A)'}]},
   {n:'Каскады с тройными',sk:[
    {n:'2A+3T, 3+3',x:{ids:['pryzhok-otskok-pryzhok']}},
    {n:'Прыжки после вращения и из либелы',x:{ids:['pryzhki-iz-libely']}}]},
@@ -2342,6 +2343,7 @@ const LADDER=[
   const store=(k)=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
   const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const safeUrl=u=>{try{const x=new URL(u.trim());return /^https?:$/.test(x.protocol)?x.href:null}catch(e){return null}};
+  const ytId=u=>{try{const x=new URL(u);let id=x.hostname.includes('youtu.be')?x.pathname.slice(1):x.searchParams.get('v')||(x.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/)||[])[1];return /^[\w-]{11}$/.test(id||'')?id:''}catch(e){return''}};
   let curI=0;
   function page(i){
     curI=i;const sk=ALL[i],inf=LADINFO[sk.n]||{},ex=sk.ex;
@@ -2358,13 +2360,23 @@ const LADDER=[
       ${mid.length?`<section class="sp-card mid"><h3>В самый раз</h3><div class="sk-ex">${mid.map(chip).join('')}</div></section>`:''}
       ${(inf.t&&inf.t.length)?`<section class="sp-card"><h3>Советы</h3><ul>${inf.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`:''}
       <section class="sp-card"><h3>Видео</h3>
-        ${vids.length?`<ul class="sp-vids">${vids.map((v,k)=>`<li><a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.t||v.u)}</a>${k>=nb?`<button type="button" class="sp-x" data-vdel="${k-nb}" aria-label="Убрать ссылку">×</button>`:''}</li>`).join('')}</ul>`:'<p class="sk-none">Своих ссылок пока нет. Добавьте ссылку на ролик: она сохранится на этом устройстве.</p>'}
+        ${vids.length?`<ul class="sp-vids">${vids.map((v,k)=>`<li><button type="button" class="sp-play" data-yt="${ytId(v.u)}" data-u="${esc(v.u)}"><span class="sp-pl">▶</span><span>${esc(v.t||v.u)}</span></button>${k>=nb?`<button type="button" class="sp-x" data-vdel="${k-nb}" aria-label="Убрать ссылку">×</button>`:''}</li>`).join('')}</ul>`:'<p class="sk-none">Своих ссылок пока нет. Добавьте ссылку на ролик: она сохранится на этом устройстве.</p>'}
         <form class="sp-vform" id="sp-vform"><input name="u" type="url" inputmode="url" placeholder="Ссылка на видео" required aria-label="Ссылка на видео"><input name="t" placeholder="Подпись (необязательно)" maxlength="80" aria-label="Подпись"><button class="btn pri" type="submit">Добавить</button></form>
       </section>
       <section class="sp-card"><h3>Мои заметки</h3><textarea id="sp-note" rows="3" maxlength="1000" placeholder="Что работает у ваших учеников, на что смотреть">${esc(note)}</textarea></section>
       <div class="sp-nav">${prev?`<button type="button" class="btn" data-sk="${prev.i}">← ${esc(prev.n)}</button>`:'<span></span>'}${next?`<button type="button" class="btn" data-sk="${next.i}">${esc(next.n)} →</button>`:'<span></span>'}</div>`;
   }
   sp.addEventListener('click',e=>{
+    const pl=e.target.closest('.sp-play');
+    if(pl){const li=pl.closest('li'),has=li.querySelector('.sp-frame');
+      sp.querySelectorAll('.sp-frame').forEach(f=>f.remove());sp.querySelectorAll('.sp-play').forEach(b=>b.classList.remove('on'));
+      if(has)return;
+      const id=pl.dataset.yt,u=pl.dataset.u;
+      if(!id){window.open(u,'_blank','noopener');return}
+      pl.classList.add('on');
+      const f=document.createElement('div');f.className='sp-frame';
+      f.innerHTML='<div class="sp-ratio"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1" title="Видео" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="sp-yt" href="'+u+'" target="_blank" rel="noopener">Открыть на YouTube ↗</a>';
+      li.appendChild(f);return}
     const n=e.target.closest('[data-sk]');if(n){go('skillpage',false,{sk:+n.dataset.sk});return}
     const d=e.target.closest('[data-vdel]');if(d){const all=store('skillVideos'),nm=ALL[curI].n;(all[nm]||[]).splice(+d.dataset.vdel,1);put('skillVideos',all);page(curI)}
   });
