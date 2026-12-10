@@ -1162,7 +1162,37 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
 .sp-nav .btn{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style>
-/* ---------- «Сегодня»: плитки тренировок ---------- */
+/* ---------- «Сегодня»: компактный список ---------- */
+.hsec{display:grid;gap:8px}
+.hsec-h{display:flex;align-items:baseline;gap:10px;padding:0 4px}
+.hsec-h h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.hsec-h h2::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--gc)}
+.hsec-h span{flex:1;color:var(--muted);font-size:14px}
+.hsec-h .linkbtn{font-size:14px}
+.hsec-n{margin:0;padding:0 4px;color:var(--muted);font-size:14px}
+.slist{background:var(--surface);border-radius:20px;overflow:hidden}
+.srow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px;padding:2px 12px 2px 0;border-left:4px solid var(--pc,var(--line))}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow.off,.srow.comp{display:block;padding:14px 16px;color:var(--muted);font-size:15px}
+.srow.comp{color:var(--ink);background:var(--red-soft)}
+.srow.comp span{display:block;color:var(--muted);font-size:13.5px}
+.srow-main{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:1px;padding:11px 8px 11px 14px;min-width:0}
+.srow-main:active{background:rgba(255,255,255,.04)}
+.srow-main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.srow-time{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.srow-time svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.srow-main b{font-size:16.5px;font-weight:600;line-height:1.3}
+.srow-m{font-size:13.5px;color:var(--muted);line-height:1.35}
+.runbtn.circ{all:unset;box-sizing:border-box;cursor:pointer;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#0d1318;font-size:16px;padding-left:3px}
+.runbtn.circ:active{transform:scale(.92)}
+.runbtn.circ:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.srow-more{grid-column:1/-1;padding:4px 4px 12px 14px}
+.srow-more[hidden]{display:none}
+.srow-note{margin:0 0 8px;color:var(--muted);font-size:14px}
+.srow-more details.pool{background:var(--bg);margin-top:8px}
+</style>
+<style>
+/* ---------- «Сегодня»: плитки тренировок (устарело) ---------- */
 .tiles{display:grid;gap:12px}
 .hrow.tile{gap:8px;padding:14px 14px 10px;border-left:4px solid var(--pc);background:var(--bg)}
 .tile-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -2718,6 +2748,7 @@ document.querySelectorAll('.intro .box,.info .box').forEach(box=>{
 });
 /* ---------- «Сегодня»: занятия дня одной кнопкой ---------- */
 const WD_FULL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+document.addEventListener('click',e=>{const m=e.target.closest('.srow-main');if(m){const more=m.parentNode.querySelector('.srow-more'),open=more.hidden;more.hidden=!open;m.setAttribute('aria-expanded',open)}});
 document.addEventListener('click',e=>{const b=e.target.closest('.weekdots button');if(!b)return;homeIdx=+b.dataset.hd;renderHome(true)});
 const WEEKN={after:'После старта',load:'Ударная',pre:'Предстартовая'};
 let homeIdx=null; // выбранный день недели на «Сегодня»: 0 = Пн … 6 = Вс
@@ -2732,19 +2763,19 @@ function renderHome(still){
   const today=iso(n),selIso=iso(selDate);
   const sum=b=>b.reduce((a,x)=>a+x[0],0);
   const TIMEI={'Утро':'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>','Вечер':'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
-  /* плитка тренировки: время и тип сверху, название, длительность, большая кнопка, состав и пул — под одной строкой «Состав» */
-  const sessRow=(time,name,meta,note,label,blocks,prof='')=>`<div class="hrow tile" style="--pc:${prof&&PROFILES[prof]?PROFILES[prof].c:'var(--line)'}"><div class="tile-h"><span class="tile-time"><svg viewBox="0 0 24 24" aria-hidden="true">${TIMEI[time]||'<circle cx="12" cy="12" r="3"/>'}</svg>${time||'Лёд'}</span>${profBadge(prof)}</div><b class="tile-t">${name}</b><div class="tile-m"><span>${meta}</span>${note?`<span>${note}</span>`:''}</div>${runBtn(label,blocks,'▶ Начать','big',prof)}<details class="more"><summary>Состав и пул упражнений</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul>${poolHtml(prof)}</details></div>`;
+  /* строка тренировки: слева время, название и одна строка мелким; справа круглая кнопка «старт». Нажатие на строку раскрывает состав и пул. */
+  const sessRow=(time,name,meta,note,label,blocks,prof='')=>`<div class="srow" style="--pc:${prof&&PROFILES[prof]?PROFILES[prof].c:'var(--line)'}"><button type="button" class="srow-main" aria-expanded="false"><span class="srow-time"><svg viewBox="0 0 24 24" aria-hidden="true">${TIMEI[time]||'<circle cx="12" cy="12" r="3"/>'}</svg>${time||'Лёд'}</span><b>${name}</b><span class="srow-m">${meta}${prof&&prof!=='amat'&&PROFILES[prof]?' · '+PROFILES[prof].n:''}</span></button>${runBtn(label,blocks,'▶','circ',prof).replace('<button','<button aria-label="Начать занятие"')}<div class="srow-more" hidden>${note?`<p class="srow-note">${note}</p>`:''}<ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul>${poolHtml(prof)}</div></div>`;
   let amToday=false;
   function proCard(g,title,color){
     const wk=weekState[g],plan=PLANS[g][wk],day=plan.days.find(d=>d.d===dn);
     let rows='';
     (day?day.s:[]).forEach(s=>{
-      if(s.off)rows+=`<div class="hrow off">${s.t?s.t+' · ':''}${s.name}</div>`;
-      else if(s.comp)rows+=`<div class="hrow comp"><b>Старт: ${s.name}</b>${s.f?`<span>${s.f}</span>`:''}</div>`;
-      else rows+=sessRow(s.t||'',s.name,`${sum(s.b)} мин · ${s.b.length} блоков`,s.f||'',`${title} · ${dn} · ${s.t} · ${s.name}`,s.b,profOf(s.c));
+      if(s.off)rows+=`<div class="srow off">${s.t?s.t+' · ':''}${s.name}</div>`;
+      else if(s.comp)rows+=`<div class="srow comp"><b>Старт: ${s.name}</b>${s.f?`<span>${s.f}</span>`:''}</div>`;
+      else rows+=sessRow(s.t||'',s.name,`${sum(s.b)} мин`,s.f||'',`${title} · ${dn} · ${s.t} · ${s.name}`,s.b,profOf(s.c));
     });
-    if(!rows)rows='<div class="hrow off">Занятий нет</div>';
-    return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:${color}">${ico('star')}</span><h2>${title}</h2></div>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div><div class="tiles">${rows}</div></article>`;
+    if(!rows)rows='<div class="srow off">Занятий нет</div>';
+    return `<section class="hsec" style="--gc:${color}"><div class="hsec-h"><h2>${title}</h2><span>${day&&day.p?day.p+' · ':''}${WEEKN[wk].toLowerCase()}</span><button type="button" class="linkbtn" data-go-panel="${g}">Неделя</button></div><div class="slist">${rows}</div></section>`;
   }
   function amateurCard(){
     const dates=[];
@@ -2752,13 +2783,13 @@ function renderHome(still){
     const exact=dates.find(d=>d[0]===selIso);
     const nxt=exact||(isNowDay?dates.find(d=>d[0]>=today):null);
     const head=`<div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div></div>`;
-    if(!nxt)return `<article class="hcard" style="--gc:var(--ok)">${head}<div class="hrow off">${isNowDay?'Календарь закончился. Откройте «Планы → Календарь».':'Занятий нет: любители катаются в Чт и Вс'}</div></article>`;
+    if(!nxt)return `<section class="hsec" style="--gc:var(--ok)"><div class="hsec-h"><h2>Любители</h2></div><div class="slist"><div class="srow off">${isNowDay?'Календарь закончился. Откройте «Планы → Календарь».':'Занятий нет: любители катаются в Чт и Вс'}</div></div></section>`;
     const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;amToday=!!exact;
     const x=dd(date);
     const when=isToday?'Сегодня':`${wd}, ${x.d} ${MONTHS_G[x.m-1]}`;
-    const lb=lessonBlocks(p);let rows=sessRow('Лёд',p.name,`${sum(lb)} мин · ${lb.length} блоков`,'',`Любители · ${p.name} · ${wd} ${fmt(date)}`,lb,'amat');
-    if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow('Перед льдом',o.name,`${sum(o.b)} мин · ${o.b.length} блоков`,'',`Любители · ${o.name}`,o.b,'amat')+rows;}
-    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div><span class="hcard-sub">${exact?(isToday?'Занятие сегодня':'Занятие '+when):'Ближайшее занятие: '+when}</span></div><div class="tiles">${rows}</div>${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
+    const lb=lessonBlocks(p);let rows=sessRow('Лёд',p.name,`${sum(lb)} мин`,'',`Любители · ${p.name} · ${wd} ${fmt(date)}`,lb,'amat');
+    if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow('Перед льдом',o.name,`${sum(o.b)} мин`,'',`Любители · ${o.name}`,o.b,'amat')+rows;}
+    return `<section class="hsec" style="--gc:var(--ok)"><div class="hsec-h"><h2>Любители</h2><span>${exact?(isToday?'сегодня':when):'ближайшее: '+when}</span><button type="button" class="linkbtn" data-go-panel="calendar">Календарь</button></div><div class="slist">${rows}</div>${note?`<p class="hsec-n">${note}</p>`:''}</section>`;
   }
   const cards=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
   const cnt=['senior','junior'].reduce((a,g)=>{const d=PLANS[g][weekState[g]].days.find(x=>x.d===dn);return a+(d?d.s.filter(x=>!x.off&&!x.comp).length:0)},0)+(amToday?1:0);
