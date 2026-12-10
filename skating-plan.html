@@ -324,6 +324,23 @@ details.sk[open]>summary::after{transform:rotate(180deg)}
 </section>
 <section class="panel" id="plansmenu" role="tabpanel" hidden></section>
 <section class="panel" id="refmenu" role="tabpanel" hidden></section>
+<section class="panel" id="fin" role="tabpanel" hidden>
+  <div class="fin-mon"><button type="button" class="btn" id="fin-prev" aria-label="Предыдущий месяц">‹</button><div class="fin-mt"><b id="fin-month"></b><span id="fin-total"></span></div><button type="button" class="btn" id="fin-next" aria-label="Следующий месяц">›</button></div>
+  <form class="fin-add" id="fin-add" autocomplete="off">
+    <input id="fin-name" placeholder="Ученик" aria-label="Ученик" maxlength="60" required>
+    <input id="fin-sum" type="text" inputmode="decimal" placeholder="Сумма" aria-label="Сумма" required>
+    <button class="btn pri" type="submit">Записать</button>
+  </form>
+  <div class="fin-chips" id="fin-chips"></div>
+  <ul class="fin-list" id="fin-list"></ul>
+  <details class="fin-year" id="fin-year-d"><summary id="fin-year-s">За год</summary><div id="fin-year"></div></details>
+  <div class="ros-foot">
+    <button type="button" class="btn" id="fin-export">Сохранить копию</button>
+    <button type="button" class="btn" id="fin-import">Загрузить копию</button>
+    <input type="file" id="fin-file" accept=".json,application/json" hidden>
+  </div>
+  <p class="fin-note">Записи хранятся только на этом устройстве. Чтобы не потерять их, иногда сохраняйте копию файлом.</p>
+</section>
 <section class="panel info" id="info-roster" role="tabpanel" hidden>
   <div class="info-grp">
     <div class="box">
@@ -1223,6 +1240,37 @@ details.pool h5{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter
 .run-pool{display:grid;gap:6px;justify-items:start;font-size:14px;margin-top:4px;max-width:34em}
 .run-pool p{margin:0;color:#c4d3e6;line-height:1.45}
 .run-pool .sk-ex span{background:rgba(255,255,255,.08);border-color:transparent;color:#e6edf5}
+</style>
+<style>
+/* ---------- финансы ---------- */
+#fin{display:grid;gap:14px;align-content:start}
+.fin-mon{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center}
+.fin-mon .btn{min-height:52px;font-size:22px;padding:0}
+.fin-mt{display:grid;text-align:center;gap:2px}
+.fin-mt b{font-size:20px}.fin-mt span{color:var(--muted);font-size:14px}
+.fin-add{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.fin-add input{min-height:48px;min-width:0}
+.fin-add .btn{grid-column:1/-1;min-height:50px}
+.fin-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fin-chips button{all:unset;cursor:pointer;padding:7px 13px;border-radius:999px;background:var(--surface);font-size:14px;font-weight:600}
+.fin-chips button:active{background:var(--accent-soft)}
+.fin-list{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:18px;overflow:hidden}
+.fin-list:empty{display:none}
+.fin-list li{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 16px;min-height:54px}
+.fin-list li+li{border-top:1px solid var(--line)}
+.fin-n{flex:1;font-size:16.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fin-list b{font-size:18px;color:var(--ok)}
+.fin-x{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;color:var(--muted);font-size:22px;border-radius:50%}
+.fin-year{background:var(--surface);border-radius:18px;padding:0 16px}
+.fin-year summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.fin-year[open]{padding-bottom:12px}
+.fin-year h4{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fin-sum{list-style:none;margin:0;padding:0}
+.fin-sum li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.fin-sum li:first-child{border-top:0}
+.fin-sum button{all:unset;cursor:pointer;display:flex;justify-content:space-between;width:100%}
+.fin-sum b{color:var(--ok)}
+.fin-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
 </style>
 <div class="run" id="run" hidden role="dialog" aria-modal="true" aria-labelledby="run-title">
   <div class="run-top"><span class="run-title" id="run-title"></span><button type="button" class="run-x" id="run-close">Закрыть</button></div>
@@ -2829,6 +2877,61 @@ const SVGI={
   go:'<path d="M9 5l7 7-7 7"/>'
 };
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
+/* ---------- финансы: кто и сколько передал, по месяцам. Только в браузере (localStorage coachFinance) ---------- */
+(()=>{
+  const $=id=>document.getElementById(id),KEY='coachFinance';
+  const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const pad=n=>String(n).padStart(2,'0'),now=new Date();
+  let ym=now.getFullYear()+'-'+pad(now.getMonth()+1),data={v:1,items:[]},canStore=true;
+  try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.items))data=d}}catch(e){canStore=false}
+  const save=()=>{if(!canStore)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){canStore=false}};
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const e2=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const nf=n=>(Math.round(n*100)/100).toLocaleString('ru-RU');
+  const names=()=>{const set=new Set(data.items.map(i=>i.name));
+    try{const r=JSON.parse(localStorage.getItem('coachRoster'));(r&&r.athletes||[]).forEach(a=>a&&a.name&&set.add(a.name))}catch(e){}
+    return [...set].sort((a,b)=>a.localeCompare(b,'ru'))};
+  function render(){
+    const [y,m]=ym.split('-').map(Number);
+    $('fin-month').textContent=MN[m-1]+' '+y;
+    const its=data.items.filter(i=>i.ym===ym),tot=its.reduce((a,i)=>a+i.sum,0);
+    $('fin-total').textContent=its.length?`Итого ${nf(tot)} · записей: ${its.length}`:'Записей пока нет';
+    $('fin-chips').innerHTML=names().slice(0,14).map(n=>`<button type="button" data-n="${e2(n)}">${e2(n)}</button>`).join('');
+    $('fin-list').innerHTML=its.slice().reverse().map(i=>`<li><span class="fin-n">${e2(i.name)}</span><b>${nf(i.sum)}</b><button type="button" class="fin-x" data-del="${i.id}" aria-label="Удалить запись">×</button></li>`).join('');
+    const yi=data.items.filter(i=>i.ym.startsWith(y+'-')),yt=yi.reduce((a,i)=>a+i.sum,0);
+    $('fin-year-s').textContent=`За ${y} год · ${nf(yt)}`;
+    const byM=MN.map((n,k)=>[k+1,yi.filter(i=>+i.ym.slice(5)===k+1).reduce((a,i)=>a+i.sum,0)]).filter(x=>x[1]);
+    const byN={};yi.forEach(i=>byN[i.name]=(byN[i.name]||0)+i.sum);
+    $('fin-year').innerHTML=yi.length?`<h4>По месяцам</h4><ul class="fin-sum">${byM.map(([k,t])=>`<li><button type="button" data-ym="${y}-${pad(k)}"><span>${MN[k-1]}</span><b>${nf(t)}</b></button></li>`).join('')}</ul><h4>По ученикам</h4><ul class="fin-sum">${Object.entries(byN).sort((a,b)=>b[1]-a[1]).map(([n,t])=>`<li><span>${e2(n)}</span><b>${nf(t)}</b></li>`).join('')}</ul>`:'<p class="fin-note">За этот год записей нет.</p>';
+  }
+  const step=d=>{let [y,m]=ym.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=y+'-'+pad(m);render()};
+  $('fin-prev').addEventListener('click',()=>step(-1));$('fin-next').addEventListener('click',()=>step(1));
+  $('fin-add').addEventListener('submit',e=>{e.preventDefault();
+    const name=$('fin-name').value.trim(),sum=parseFloat($('fin-sum').value.replace(/\s/g,'').replace(',','.'));
+    if(!name||!isFinite(sum)||sum<=0){$('fin-sum').setCustomValidity('Введите сумму числом');$('fin-sum').reportValidity();setTimeout(()=>$('fin-sum').setCustomValidity(''),2000);return}
+    data.items.push({id:uid(),name,ym,sum});save();$('fin-name').value='';$('fin-sum').value='';render();$('fin-name').focus()});
+  $('fin-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('fin-name').value=b.dataset.n;$('fin-sum').focus()});
+  $('fin-list').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+    const it=data.items.find(i=>i.id===b.dataset.del);if(!it)return;
+    if(!await askYes(`Удалить запись «${it.name} · ${nf(it.sum)}»?`,'Удалить'))return;
+    data.items=data.items.filter(i=>i!==it);save();render()});
+  $('fin-year').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(!b)return;ym=b.dataset.ym;render();window.scrollTo({top:0,behavior:'smooth'})});
+  $('fin-export').addEventListener('click',()=>{
+    const name=`finansy-${new Date().toISOString().slice(0,10)}.json`,text=JSON.stringify(data,null,1);
+    if(window.AndroidBridge&&AndroidBridge.saveFile){AndroidBridge.saveFile(name,text);return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+  $('fin-import').addEventListener('click',()=>$('fin-file').click());
+  $('fin-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{const d=JSON.parse(await f.text());
+      if(!d||!Array.isArray(d.items)||d.items.some(i=>!i||typeof i.name!=='string'||!/^\d{4}-\d{2}$/.test(i.ym)||!isFinite(i.sum)))throw 1;
+      if(!await askYes(`В копии ${d.items.length} записей. Заменить ими текущие (${data.items.length})?`,'Заменить'))return;
+      data={v:1,items:d.items.map(i=>({id:String(i.id||uid()),name:i.name.slice(0,60),ym:i.ym,sum:+i.sum}))};save();render();
+    }catch(err){askYes('Не получилось прочитать файл: это не копия финансов.','Понятно',null)}});
+  window.FIN={render};
+  render();
+})();
+
 const TABS=[
   {k:'home',n:'Сегодня',root:'home',g:1},
   {k:'plans',n:'Планы',root:'plansmenu',g:1},
@@ -2853,7 +2956,8 @@ const SCREENS={
   'info-plans':{tab:'ref',title:'Как устроены планы',parent:'refmenu'},
   'info-amateur':{tab:'ref',title:'Любители: правила',parent:'refmenu'},
   'info-skills':{tab:'ref',title:'Навыки и база',parent:'refmenu'},
-  'info-roster':{tab:'ref',title:'Как вести учеников',parent:'refmenu'}
+  'info-roster':{tab:'ref',title:'Как вести учеников',parent:'refmenu'},
+  fin:{tab:'ref',title:'Финансы',parent:'refmenu'}
 };
 const row=(id,t,sub,color,ic,view)=>`<button type="button" class="mrow" data-go-panel="${id}"${view?` data-view="${view}"`:''} style="--c:${color}"><span class="mi">${ico(ic)}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true">${SVGI.go}</svg></button>`;
 const MENUS={
@@ -2864,7 +2968,9 @@ const MENUS={
   }</div><div class="mhead">Расписание</div><div class="mlist">${
     row('calendar','Календарь любителей','Пары прыжков по неделям на 3 месяца','var(--ok)','cal')
   }</div>`,
-  refmenu:()=>`<div class="mhead">Справочники</div><div class="mlist">${
+  refmenu:()=>`<div class="mhead">Учёт</div><div class="mlist">${
+    row('fin','Финансы','Кто и сколько передал, по месяцам','var(--ok)','chart')
+  }</div><div class="mhead">Справочники</div><div class="mlist">${
     row('reqs','Требования 26/27','ISU, БСК, техтребования для любителей','var(--accent)','check')+
     row('norms','Нормы и методика','Нагрузка, совместимость занятий, 10 попыток','var(--warn)','chart')
   }</div><div class="mhead">Пояснения</div><div class="mlist">${
@@ -2891,6 +2997,7 @@ function show(id){
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
   if(id==='home')renderHome();
   if(id==='skillpage')SKILLPAGE.render(curSk);
+  if(id==='fin'&&window.FIN)FIN.render();
   if(MENUS[id])document.getElementById(id).innerHTML=MENUS[id]();
   const srcEl=document.querySelector('.src');if(srcEl)srcEl.hidden=!['refmenu','reqs','norms','info-plans','info-amateur','info-skills','info-roster'].includes(id);
 }
