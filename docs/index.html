@@ -978,12 +978,76 @@ h3{font-size:15px}
 }
 </style>
 
+<style>
+/* ---------- оживление: анимации, графика ---------- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 55% at 50% -8%,rgba(126,162,255,.16),transparent 62%),radial-gradient(70% 40% at 100% 100%,rgba(95,208,160,.07),transparent 70%)}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 16px;min-height:150px;display:grid;align-content:space-between;gap:18px;background:linear-gradient(135deg,#213861 0%,#183a4a 55%,#172029 100%)}
+.hero-art{position:absolute;right:0;top:0;width:100%;height:100%;opacity:.95;pointer-events:none}
+.hero-art .trace{fill:none;stroke:url(#hg);stroke-width:3;stroke-linecap:round}
+.hero-art circle{filter:drop-shadow(0 0 5px #fff)}
+.hero-t{position:relative;display:grid;gap:2px}
+.hero-t b{font-size:23px;line-height:1.2;font-weight:700}
+.hero-t span{color:#c4d3e6;font-size:15px}
+.weekdots{position:relative;display:flex;gap:6px}
+.weekdots span{flex:1;text-align:center;font:600 12.5px var(--f-body);padding:7px 0;border-radius:11px;background:rgba(255,255,255,.08);color:#c4d3e6}
+.weekdots .past{opacity:.5}
+.weekdots .now{background:var(--accent);color:#0d1318}
+.hcard-ttl{display:flex;align-items:center;gap:10px;min-width:0}
+.mi.sm{width:34px;height:34px;border-radius:11px}
+.mi.sm svg{width:18px;height:18px}
+.hcard{box-shadow:0 8px 24px -14px rgba(0,0,0,.7)}
+.hcard-h h2{display:flex;gap:8px}
+
+/* кольцо таймера */
+.run-dial{position:relative;width:min(74vw,300px);aspect-ratio:1;margin:4px auto;display:grid;place-items:center}
+.run-dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.run-dial circle{fill:none;stroke-width:6;stroke-linecap:round}
+.run-dial .bg{stroke:var(--line)}
+.run-dial .fg{stroke:var(--accent);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .5s linear,stroke .3s;filter:drop-shadow(0 0 6px rgba(126,162,255,.55))}
+.run.paused .run-dial .fg{stroke:var(--muted);filter:none}
+.run.finished .run-dial .fg{stroke:var(--ok);filter:drop-shadow(0 0 8px rgba(95,208,160,.6))}
+.run-dial .run-clock{font-size:clamp(44px,16vw,84px);text-align:center}
+.confetti{position:fixed;left:50%;top:38%;width:9px;height:15px;border-radius:2px;pointer-events:none;opacity:0;z-index:60;animation:conf 1.7s cubic-bezier(.15,.7,.3,1) forwards}
+
+@media (prefers-reduced-motion:no-preference){
+  .hero-art .trace{stroke-dasharray:100;animation:draw 5s linear infinite}
+  .home>*,.mlist>.mrow,.mlist,.week>.day,.mhead{animation:up .4s cubic-bezier(.2,.7,.3,1) both}
+  .home>:nth-child(2),.mlist>.mrow:nth-child(2){animation-delay:.06s}
+  .home>:nth-child(3),.mlist>.mrow:nth-child(3){animation-delay:.12s}
+  .home>:nth-child(4),.mlist>.mrow:nth-child(4){animation-delay:.18s}
+  .mlist+.mhead,.mhead+.mlist{animation-delay:.2s}
+  .week>.day:nth-child(2){animation-delay:.05s}.week>.day:nth-child(3){animation-delay:.1s}.week>.day:nth-child(n+4){animation-delay:.15s}
+  .tb-t.sw{animation:ttl .28s ease-out}
+  .dock button[aria-current="page"] .pill{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+  .dock button[aria-current="page"] svg{animation:bob .4s ease-out}
+  .mrow,.runbtn,.seg button,.daypick button,.btn,.linkbtn,.tb-back,.run-ctl button,.dock .pill{transition:transform .12s ease,background .15s}
+  .mrow:active,.runbtn:active,.seg button:active,.daypick button:active,.btn:active,.run-ctl button:active{transform:scale(.97)}
+  .dock button:active .pill{transform:scale(.88)}
+  .runbtn.big:not(:active){animation:glow 2.8s ease-in-out infinite}
+  .run:not(.paused):not(.finished) .run-dial .fg{animation:breathe 2s ease-in-out infinite}
+  .run.finished .run-clock{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+  @media (hover:hover){
+    .hcard,.session{transition:transform .18s,box-shadow .18s}
+    .hcard:hover,.session:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(0,0,0,.8)}
+    .mrow:hover{background:rgba(255,255,255,.04)}
+  }
+}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ttl{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@keyframes bob{0%{transform:translateY(5px)}100%{transform:none}}
+@keyframes draw{0%{stroke-dashoffset:100;opacity:1}70%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(126,162,255,.0)}50%{box-shadow:0 0 0 7px rgba(126,162,255,.18)}}
+@keyframes breathe{0%,100%{filter:drop-shadow(0 0 4px rgba(126,162,255,.4))}50%{filter:drop-shadow(0 0 11px rgba(126,162,255,.75))}}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+</style>
+
 <div class="run" id="run" hidden role="dialog" aria-modal="true" aria-labelledby="run-title">
   <div class="run-top"><span class="run-title" id="run-title"></span><button type="button" class="run-x" id="run-close">Закрыть</button></div>
   <div class="run-main">
     <div class="run-step" id="run-step"></div>
     <div class="run-text" id="run-text"></div>
-    <div class="run-clock" id="run-clock" aria-live="off"></div>
+    <div class="run-dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="run-ring" cx="60" cy="60" r="54" pathLength="100"/></svg><div class="run-clock" id="run-clock" aria-live="off"></div></div>
     <div class="run-segs" id="run-segs"></div>
     <div class="run-meta"><span id="run-left"></span><span id="run-end"></span></div>
     <div class="run-next" id="run-next"></div>
@@ -1929,7 +1993,8 @@ renderCalendar();
     if(R.on)R.end=Date.now()+R.left;
     paint();
   }
-  function finish(){R.on=false;R.done=true;R.left=0;lock(false);beep(3);paint();}
+  function burst(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=['#7ea2ff','#5fd0a0','#f0b35a','#ff7a80'];for(let i=0;i<30;i++){const c=document.createElement('span');c.className='confetti';const a=Math.random()*Math.PI*2,d=90+Math.random()*190;c.style.cssText=`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-50}px;--r:${Math.random()*720-360}deg;background:${cols[i%4]};animation-delay:${Math.random()*.15}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),2100)}}
+  function finish(){R.on=false;R.done=true;R.left=0;lock(false);beep(3);paint();burst();}
   function tick(){
     if(R.on&&Date.now()>=R.end){
       if(R.i<R.s.blocks.length-1){beep(2);go(R.i+1);}else finish();
@@ -1943,6 +2008,7 @@ renderCalendar();
     $('run-step').textContent=R.done?'Занятие окончено':`Блок ${R.i+1} из ${n} · ${b[R.i][0]} мин`;
     $('run-text').innerHTML=R.done?'Все блоки пройдены.':b[R.i][1];
     $('run-clock').textContent=R.done?'Готово':mmss(left);
+    $('run-ring').style.strokeDashoffset=R.done?0:100*Math.max(0,Math.min(1,left/blockMs(R.i)));
     const rest=R.done?0:left+b.slice(R.i+1).reduce((a,x)=>a+x[0]*60000,0);
     $('run-left').textContent=R.done?'':`До конца занятия ${mmss(rest)}`;
     if(R.done)$('run-end').textContent='';
@@ -2105,6 +2171,7 @@ function renderHome(){
   const today=iso(n);
   const sum=b=>b.reduce((a,x)=>a+x[0],0);
   const sessRow=(name,sub,label,blocks)=>`<div class="hrow"><div class="hrow-top"><div class="hrow-t"><b>${name}</b><span>${sub}</span></div>${runBtn(label,blocks,'▶ Начать','big')}</div><details><summary>Что в занятии</summary><ul class="blocks">${blocks.map(([m,x])=>`<li><span class="m">${m}′</span><span>${x}</span></li>`).join('')}</ul></details></div>`;
+  let amToday=false;
   function proCard(g,title,color){
     const wk=weekState[g],plan=PLANS[g][wk],day=plan.days.find(d=>d.d===dn);
     let rows='';
@@ -2114,21 +2181,27 @@ function renderHome(){
       else rows+=sessRow(`${s.t?s.t+' · ':''}${s.name}`,`${sum(s.b)} мин · ${s.b.length} блоков${s.f?' · '+s.f:''}`,`${title} · ${dn} · ${s.t} · ${s.name}`,s.b);
     });
     if(!rows)rows='<div class="hrow off">Сегодня занятий нет</div>';
-    return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><h2>${title}</h2>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div>${rows}</article>`;
+    return `<article class="hcard" style="--gc:${color}"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:${color}">${ico('star')}</span><h2>${title}</h2></div>${day&&day.p?`<span class="hcard-sub">${day.p==='КП'?'Короткая программа':'Произвольная программа'}</span>`:''}</div><div class="hcard-wk">Неделя: <b>${WEEKN[wk]}</b><button type="button" class="linkbtn" data-go-panel="${g}">Сменить</button></div>${rows}</article>`;
   }
   function amateurCard(){
     const dates=[];
     CAL.forEach(([thu,sun,k,note])=>{dates.push([thu,'Чт',k,note],[sun,'Вс',k,note])});
     const nxt=dates.find(d=>d[0]>=today);
     if(!nxt)return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><h2>Любители</h2></div><div class="hrow off">Календарь закончился. Откройте «Планы → Календарь».</div></article>`;
-    const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;
+    const [date,wd,k,note]=nxt,p=PAIRS[k],isToday=date===today;amToday=isToday;
     const x=dd(date);
     const when=isToday?'Сегодня':`${wd}, ${x.d} ${MONTHS_G[x.m-1]}`;
     let rows=sessRow(`Лёд · 60 мин`,`${p.name}`,`Любители · ${p.name} · ${wd} ${fmt(date)}`,lessonBlocks(p));
     if(wd==='Вс'){const o=amateur[1].s[0];rows=sessRow(`${o.name}`,`${sum(o.b)} мин до льда`,`Любители · ${o.name}`,o.b)+rows;}
-    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><h2>Любители</h2><span class="hcard-sub">${isToday?'Занятие сегодня':'Ближайшее занятие: '+when}</span></div>${isToday?'':''}${rows}${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
+    return `<article class="hcard" style="--gc:var(--ok)"><div class="hcard-h"><div class="hcard-ttl"><span class="mi sm" style="--c:var(--ok)">${ico('star')}</span><h2>Любители</h2></div><span class="hcard-sub">${isToday?'Занятие сегодня':'Ближайшее занятие: '+when}</span></div>${isToday?'':''}${rows}${note?`<div class="hcard-wk">${note}</div>`:''}<div class="hcard-wk"><button type="button" class="linkbtn" data-go-panel="calendar">Весь календарь</button></div></article>`;
   }
-  el.innerHTML=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
+  const cards=proCard('senior','КМС · МС','var(--accent)')+proCard('junior','1–2 разряд','var(--warn)')+amateurCard();
+  const cnt=['senior','junior'].reduce((a,g)=>{const d=PLANS[g][weekState[g]].days.find(x=>x.d===dn);return a+(d?d.s.filter(x=>!x.off&&!x.comp).length:0)},0)+(amToday?1:0);
+  const hr=n.getHours(),hello=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+  const word=cnt%10===1&&cnt%100!==11?'занятие':(cnt%10>=2&&cnt%10<=4&&(cnt%100<10||cnt%100>=20))?'занятия':'занятий';
+  const ti=(n.getDay()+6)%7,P='M6 70C60 14 104 14 134 44S206 84 238 40 296 14 334 46';
+  const hero=`<section class="hero"><svg class="hero-art" viewBox="0 0 340 150" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#7ea2ff" stop-opacity="0"/><stop offset=".55" stop-color="#7ea2ff"/><stop offset="1" stop-color="#5fd0a0"/></linearGradient></defs><g transform="translate(0,30)"><path class="trace" pathLength="100" d="${P}"/><circle r="4.5" fill="#fff"><animateMotion dur="5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.7;1" path="${P}"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.7;.8;1" dur="5s" repeatCount="indefinite"/></circle></g></svg><div class="hero-t"><b>${hello}</b><span>${cnt?`Сегодня ${cnt} ${word} на льду`:'Сегодня льда нет'}</span></div><div class="weekdots">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((x,i)=>`<span class="${i===ti?'now':i<ti?'past':''}">${x}</span>`).join('')}</div></section>`;
+  el.innerHTML=hero+cards;
 }
 
 /* ---------- экраны, меню и навигация ---------- */
@@ -2199,6 +2272,7 @@ function show(id){
   const n=new Date();
   document.getElementById('sec-sub').textContent=id==='home'?`${WD_FULL[n.getDay()][0].toUpperCase()+WD_FULL[n.getDay()].slice(1)}, ${n.getDate()} ${MONTHS_G[n.getMonth()]}`:(sc.sub||'');
   backEl.hidden=!sc.parent;
+  {const t=document.querySelector('.tb-t');t.classList.remove('sw');void t.offsetWidth;t.classList.add('sw')}
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
   if(id==='home')renderHome();
   if(MENUS[id])document.getElementById(id).innerHTML=MENUS[id]();
