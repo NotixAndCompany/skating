@@ -2926,6 +2926,11 @@ renderCalendar();
   }
   addEventListener('popstate',()=>{if(openId)closeSheet(true)});
   sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet(false)});
+  /* нажатие на пустое место вокруг окна (затемнение) закрывает его; формы с вводом не трогаем */
+  ['ros-sheet','tr-dlg'].forEach(id=>{const d=$(id);if(!d)return;
+    d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();
+      if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+      if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()})});
   $('ros-sheet-back').addEventListener('click',()=>closeSheet(false));
   $('ros-sheet-edit').addEventListener('click',()=>{if(openId)openEdit(openId)});
   $('ros-sheet-body').addEventListener('click',e=>{
