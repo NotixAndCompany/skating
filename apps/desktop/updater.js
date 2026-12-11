@@ -20,6 +20,31 @@ function writable(dir) {
 }
 const run = (cmd, args) => new Promise((res, rej) => execFile(cmd, args, { windowsHide: true }, e => e ? rej(e) : res()));
 
+// Текст .cmd: подождать выход приложения, скопировать файлы, запустить новую версию
+function updateScript({ pid, out, dir, exe }) {
+  return [
+    '@echo off',
+    'chcp 65001 >nul',
+    'set "LOG=%~dp0update.log"',
+    'echo %date% %time% ждём выхода приложения, pid ' + pid + ' > "%LOG%"',
+    'set /a N=0',
+    ':wait',
+    'tasklist /FI "PID eq ' + pid + '" 2>nul | find "' + pid + '" >nul',
+    'if errorlevel 1 goto copy',
+    'set /a N+=1',
+    'if %N% GEQ 60 goto copy',
+    'timeout /t 1 /nobreak >nul',
+    'goto wait',
+    ':copy',
+    'timeout /t 1 /nobreak >nul',
+    'robocopy "' + out + '" "' + dir + '" /E /R:30 /W:1 /NFL /NDL /NJH /NJS /NP >> "%LOG%" 2>&1',
+    'echo robocopy код %ERRORLEVEL% >> "%LOG%"',
+    'start "" "' + exe + '"',
+    'exit /b 0',
+    ''
+  ].join('\r\n');
+}
+
 async function checkForUpdate(win) {
   if (!app.isPackaged) return;
   try {
@@ -49,14 +74,12 @@ async function checkForUpdate(win) {
     await run('powershell.exe', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${out}' -Force`]);
     if (!fs.existsSync(path.join(out, path.basename(process.execPath)))) throw new Error('в архиве нет приложения');
 
-    // Заменяем файлы уже после выхода: robocopy повторяет попытки, пока старые файлы заняты
-    const ps1 = path.join(work, 'update.ps1');
+    // Заменяем файлы уже после выхода: ждём, пока приложение закроется; robocopy повторяет попытки, пока файлы заняты.
+    // Обычный .cmd (без PowerShell и -ExecutionPolicy Bypass), ход записывается в update.log рядом с ним.
     const exe = path.join(dir, path.basename(process.execPath));
-    fs.writeFileSync(ps1, '﻿' +
-      'Start-Sleep -Seconds 2\r\n' +
-      `robocopy '${out}' '${dir}' /E /R:60 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null\r\n` +
-      `Start-Process -FilePath '${exe}'\r\n`, 'utf8');
-    spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ps1],
+    const bat = path.join(work, 'update.cmd');
+    fs.writeFileSync(bat, updateScript({ pid: process.pid, out, dir, exe }), 'utf8');
+    spawn('cmd.exe', ['/d', '/c', 'start', '""', '/min', 'cmd.exe', '/d', '/c', bat],
       { detached: true, stdio: 'ignore', windowsHide: true }).unref();
     app.quit();
   } catch (e) {
@@ -66,4 +89,4 @@ async function checkForUpdate(win) {
   }
 }
 
-module.exports = { checkForUpdate };
+module.exports = { checkForUpdate, updateScript };

@@ -1,7 +1,7 @@
 {
   "name": "skating-coach",
   "productName": "Trener",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Тренер: планы, календарь, навыки, база упражнений и ученики",
   "main": "main.js",
   "private": true,
