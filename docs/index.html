@@ -2851,8 +2851,8 @@ renderCalendar();
   const KEY='coachRoster';
   const GROUPS={senior:'КМС · МС',junior:'1–2 разряд',amateur:'Любители'};
   /* элементы карточки — навыки лестницы от «Базового катания» до тройных; ключ статуса — название навыка */
-  /* КМС · МС — от одинарных, 1–2 разряд — от первых элементов, любители — вся лестница */
-  const SEC_BY={senior:['single','double','triple'],junior:['first','single','double','triple'],amateur:['base','skate','first','single','double','triple']};
+  /* КМС · МС — от двойных прыжков, 1–2 разряд и любители — от одинарных */
+  const SEC_BY={senior:['double','triple'],junior:['single','double','triple'],amateur:['single','double','triple']};
   const setOf=keys=>LADDER.filter(x=>keys.includes(x.k)).flatMap(sec=>sec.steps.map(st=>[st.n,st.sk.map(k=>k.n),sec.n]));
   const SETS={senior:setOf(SEC_BY.senior),junior:setOf(SEC_BY.junior),amateur:setOf(SEC_BY.amateur)};
   /* прежние ключи (1S, 2T, Бильман…) → названия навыков: отметки переносятся один раз */
